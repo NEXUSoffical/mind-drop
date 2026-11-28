@@ -114,6 +114,8 @@ class SocialStore {
                     elo: prof.elo,
                     level: prof.levelInfo ? prof.levelInfo.level : 1,
                     rank: prof.rank,
+                    winStreak: prof.winStreak || 0,
+                    onFire: Boolean(prof.onFire),
                     online: this.isOnline(fid),
                 };
             })

@@ -511,6 +511,63 @@
         footer a { color: #fbbf24; text-decoration: none; font-weight: 700; }
 
         /* Mobile / Phone Responsive Layout */
+        /* Blazing Animated Flame Name Effect (4+ Win Streak) */
+        .name-on-fire {
+            position: relative;
+            display: inline-block;
+            font-weight: 800 !important;
+            color: #fff7ed !important;
+            text-shadow:
+                0 0 4px #fef08a,
+                0 -2px 8px #fbbf24,
+                0 -5px 14px #f97316,
+                0 -8px 20px #dc2626;
+            animation: flameFlicker 0.85s ease-in-out infinite alternate;
+        }
+        @keyframes flameFlicker {
+            0% {
+                color: #fffbeb;
+                text-shadow:
+                    0 0 4px #fef08a,
+                    0 -2px 7px #fbbf24,
+                    0 -4px 13px #f97316,
+                    0 -7px 18px #dc2626;
+            }
+            50% {
+                color: #fef08a;
+                text-shadow:
+                    0 0 6px #ffffff,
+                    0 -3px 10px #fde047,
+                    0 -6px 17px #ea580c,
+                    0 -10px 24px #b91c1c;
+            }
+            100% {
+                color: #fff7ed;
+                text-shadow:
+                    0 0 5px #fde047,
+                    0 -2px 9px #f59e0b,
+                    0 -5px 15px #ef4444,
+                    0 -9px 22px #991b1b;
+            }
+        }
+        .streak-fire-pill {
+            display: inline-block;
+            padding: 2px 7px;
+            margin-left: 6px;
+            border-radius: 999px;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 0.7px;
+            color: #fffbeb;
+            background: linear-gradient(90deg, #b91c1c, #ea580c, #f59e0b);
+            border: 1px solid #fde047;
+            box-shadow: 0 0 12px rgba(249, 115, 22, 0.75);
+            animation: streakPulse 1.1s ease-in-out infinite alternate;
+        }
+        @keyframes streakPulse {
+            from { box-shadow: 0 0 8px rgba(249, 115, 22, 0.55); transform: scale(1); }
+            to { box-shadow: 0 0 16px rgba(253, 224, 71, 0.9); transform: scale(1.04); }
+        }
         .r100-board-wrap {
             width: 100%;
             max-width: 500px;
@@ -1193,6 +1250,63 @@
             color: #94a3b8;
             letter-spacing: 0.6px;
         }
+        /* Blazing Animated Flame Name Effect (4+ Win Streak) */
+        .name-on-fire {
+            position: relative;
+            display: inline-block;
+            font-weight: 800 !important;
+            color: #fff7ed !important;
+            text-shadow:
+                0 0 4px #fef08a,
+                0 -2px 8px #fbbf24,
+                0 -5px 14px #f97316,
+                0 -8px 20px #dc2626;
+            animation: flameFlicker 0.85s ease-in-out infinite alternate;
+        }
+        @keyframes flameFlicker {
+            0% {
+                color: #fffbeb;
+                text-shadow:
+                    0 0 4px #fef08a,
+                    0 -2px 7px #fbbf24,
+                    0 -4px 13px #f97316,
+                    0 -7px 18px #dc2626;
+            }
+            50% {
+                color: #fef08a;
+                text-shadow:
+                    0 0 6px #ffffff,
+                    0 -3px 10px #fde047,
+                    0 -6px 17px #ea580c,
+                    0 -10px 24px #b91c1c;
+            }
+            100% {
+                color: #fff7ed;
+                text-shadow:
+                    0 0 5px #fde047,
+                    0 -2px 9px #f59e0b,
+                    0 -5px 15px #ef4444,
+                    0 -9px 22px #991b1b;
+            }
+        }
+        .streak-fire-pill {
+            display: inline-block;
+            padding: 2px 7px;
+            margin-left: 6px;
+            border-radius: 999px;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 0.7px;
+            color: #fffbeb;
+            background: linear-gradient(90deg, #b91c1c, #ea580c, #f59e0b);
+            border: 1px solid #fde047;
+            box-shadow: 0 0 12px rgba(249, 115, 22, 0.75);
+            animation: streakPulse 1.1s ease-in-out infinite alternate;
+        }
+        @keyframes streakPulse {
+            from { box-shadow: 0 0 8px rgba(249, 115, 22, 0.55); transform: scale(1); }
+            to { box-shadow: 0 0 16px rgba(253, 224, 71, 0.9); transform: scale(1.04); }
+        }
         .r100-board-wrap {
             width: 100%;
             max-width: 500px;
@@ -1311,7 +1425,7 @@
                 </div>
                 <div style="text-align:right;">
                     <div id="homeRecordText" class="mono" style="font-size:12px; font-weight:700; color:#cbd5e1;">0W - 0L</div>
-                    <div style="font-size:11px; color:#94a3b8; margin-top:2px;">AI Tier: <strong id="homeAiTier" style="color:#38bdf8;">EASY</strong></div>
+                    <div style="font-size:11px; color:#94a3b8; margin-top:2px;">AI Tier: <strong id="homeAiTier" style="color:#38bdf8;">EASY</strong><span id="homeStreakPill" class="streak-fire-pill mono hidden">4W STREAK</span></div>
                 </div>
                 <div id="guestSaveBanner" style="width:100%; padding-top:8px; border-top:1px solid rgba(148,163,184,0.14); display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11px; color:#94a3b8;">
                     <span>Play as guest anytime, or sign up to permanently save your Level, ELO &amp; leaderboard spot.</span>
@@ -2834,11 +2948,18 @@
                     const nm = document.createElement('span');
                     nm.style.cssText = 'font-weight:800; font-size:13px; color:#fffbeb;';
                     nm.textContent = f.username;
+                    if (f.onFire || (f.winStreak || 0) > 3) nm.classList.add('name-on-fire');
                     const meta = document.createElement('span');
                     meta.className = 'elo-pill mono';
                     meta.style.marginLeft = '2px';
                     meta.textContent = `LVL ${f.level} • ${f.elo} ELO`;
                     left.append(dot, nm, meta);
+                    if (f.onFire || (f.winStreak || 0) > 3) {
+                        const fp = document.createElement('span');
+                        fp.className = 'streak-fire-pill mono';
+                        fp.textContent = `${f.winStreak}W`;
+                        left.appendChild(fp);
+                    }
 
                     const right = document.createElement('div');
                     right.style.cssText = 'display:flex; align-items:center; gap:5px; flex-wrap:wrap;';
@@ -3064,6 +3185,20 @@
             document.getElementById('homeLevelTitle').textContent = lvl.title || 'GREENHORN';
             document.getElementById('homeXpText').textContent = `${lvl.currentLevelXp} / ${lvl.nextLevelXp} XP to LVL ${lvl.level + 1}`;
             document.getElementById('homeXpBar').style.width = `${Math.max(0, Math.min(100, lvl.progressPct || 0))}%`;
+
+            const streak = Number(p.winStreak) || 0;
+            const onFire = Boolean(p.onFire || streak > 3);
+            const hdrUser = document.getElementById('headerUsername');
+            if (hdrUser) hdrUser.classList.toggle('name-on-fire', onFire);
+            const streakPill = document.getElementById('homeStreakPill');
+            if (streakPill) {
+                if (onFire) {
+                    streakPill.textContent = `${streak}W STREAK`;
+                    streakPill.classList.remove('hidden');
+                } else {
+                    streakPill.classList.add('hidden');
+                }
+            }
         }
 
         async function loadHomeProfile() {
@@ -3099,7 +3234,16 @@
 
             const tdName = document.createElement('td');
             tdName.style.fontWeight = '700';
-            tdName.textContent = isMe ? `${p.name} (YOU)` : p.name;
+            const nameSpan = document.createElement('span');
+            nameSpan.textContent = isMe ? `${p.name} (YOU)` : p.name;
+            if (p.onFire || (p.winStreak || 0) > 3) nameSpan.className = 'name-on-fire';
+            tdName.appendChild(nameSpan);
+            if (p.onFire || (p.winStreak || 0) > 3) {
+                const fp = document.createElement('span');
+                fp.className = 'streak-fire-pill mono';
+                fp.textContent = `${p.winStreak}W STREAK`;
+                tdName.appendChild(fp);
+            }
             if (p.level) {
                 const lp = document.createElement('span');
                 lp.className = 'elo-pill mono';

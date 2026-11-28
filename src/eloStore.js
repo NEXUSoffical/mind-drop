@@ -123,6 +123,8 @@ class EloStore {
         if (typeof rec.xp !== 'number' || Number.isNaN(rec.xp)) {
             rec.xp = (rec.wins || 0) * 100 + (rec.losses || 0) * 35 + (rec.draws || 0) * 60;
         }
+        if (typeof rec.winStreak !== 'number' || Number.isNaN(rec.winStreak)) rec.winStreak = 0;
+        if (typeof rec.bestStreak !== 'number' || Number.isNaN(rec.bestStreak)) rec.bestStreak = rec.winStreak;
         return rec.xp;
     }
 
@@ -138,6 +140,8 @@ class EloStore {
                 wins: 0,
                 losses: 0,
                 draws: 0,
+                winStreak: 0,
+                bestStreak: 0,
             };
         } else {
             if (displayName) this.ratings[key].name = displayName;
@@ -147,6 +151,8 @@ class EloStore {
         const rec = this.ratings[key];
         return {
             ...rec,
+            winStreak: rec.winStreak || 0,
+            onFire: (rec.winStreak || 0) > 3,
             rank: this.getRankForElo(rec.elo),
             levelInfo: this.getLevelInfo(rec.xp),
             nextAiTier: this.getAiTierForElo(rec.elo).label,
@@ -177,9 +183,16 @@ class EloStore {
         this.ratings[key].elo = newElo;
         this.ratings[key].xp = this._ensureXp(this.ratings[key]) + xpGained;
         this.ratings[key].isAccount = Boolean(isAccount || this.ratings[key].isAccount);
-        if (result === 'WIN') this.ratings[key].wins++;
-        else if (result === 'LOSS') this.ratings[key].losses++;
-        else this.ratings[key].draws++;
+        if (result === 'WIN') {
+            this.ratings[key].wins++;
+            this.ratings[key].winStreak = (this.ratings[key].winStreak || 0) + 1;
+            this.ratings[key].bestStreak = Math.max(this.ratings[key].bestStreak || 0, this.ratings[key].winStreak);
+        } else if (result === 'LOSS') {
+            this.ratings[key].losses++;
+            this.ratings[key].winStreak = 0;
+        } else {
+            this.ratings[key].draws++;
+        }
 
         const levelInfo = this.getLevelInfo(this.ratings[key].xp);
 
@@ -193,6 +206,8 @@ class EloStore {
             xpGained,
             leveledUp: levelInfo.level > oldLevel,
             levelInfo,
+            winStreak: this.ratings[key].winStreak || 0,
+            onFire: (this.ratings[key].winStreak || 0) > 3,
             isAccount: this.ratings[key].isAccount,
             rank: this.getRankForElo(newElo),
             nextAiTier: this.getAiTierForElo(newElo).label,
@@ -238,6 +253,8 @@ class EloStore {
                 name: r.name || 'Fighter',
                 elo: r.elo,
                 level: this.getLevelInfo(this._ensureXp(r)).level,
+                winStreak: r.winStreak || 0,
+                onFire: (r.winStreak || 0) > 3,
                 wins: r.wins,
                 losses: r.losses,
                 draws: r.draws,
