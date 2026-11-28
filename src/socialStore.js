@@ -116,6 +116,7 @@ class SocialStore {
                     rank: prof.rank,
                     winStreak: prof.winStreak || 0,
                     onFire: Boolean(prof.onFire),
+                    nameCssClass: prof.storeVisuals ? prof.storeVisuals.nameCssClass : null,
                     online: this.isOnline(fid),
                 };
             })

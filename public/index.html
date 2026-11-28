@@ -568,6 +568,119 @@
             from { box-shadow: 0 0 8px rgba(249, 115, 22, 0.55); transform: scale(1); }
             to { box-shadow: 0 0 16px rgba(253, 224, 71, 0.9); transform: scale(1.04); }
         }
+        /* Direct-Purchase Store Animated Name Effects */
+        .name-fx-cyber {
+            color: #e0f2fe !important;
+            font-weight: 800 !important;
+            text-shadow: 0 0 6px #38bdf8, 0 0 14px #0284c7, 0 0 22px #0369a1;
+            animation: storeCyberPulse 1.4s ease-in-out infinite alternate;
+        }
+        @keyframes storeCyberPulse {
+            from { text-shadow: 0 0 5px #38bdf8, 0 0 12px #0284c7; }
+            to { text-shadow: 0 0 9px #7dd3fc, 0 0 20px #38bdf8, 0 0 28px #0284c7; }
+        }
+        .name-fx-gold {
+            color: #fef9c3 !important;
+            font-weight: 800 !important;
+            text-shadow: 0 0 6px #fde047, 0 0 14px #f59e0b, 0 0 22px #b45309;
+            animation: storeGoldPulse 1.5s ease-in-out infinite alternate;
+        }
+        @keyframes storeGoldPulse {
+            from { text-shadow: 0 0 5px #fde047, 0 0 12px #d97706; }
+            to { text-shadow: 0 0 10px #fef08a, 0 0 20px #f59e0b, 0 0 28px #b45309; }
+        }
+        .name-fx-violet {
+            color: #f3e8ff !important;
+            font-weight: 800 !important;
+            text-shadow: 0 0 6px #c084fc, 0 0 14px #9333ea, 0 0 22px #581c87;
+            animation: storeVioletPulse 1.4s ease-in-out infinite alternate;
+        }
+        @keyframes storeVioletPulse {
+            from { text-shadow: 0 0 5px #c084fc, 0 0 12px #7e22ce; }
+            to { text-shadow: 0 0 10px #e9d5ff, 0 0 20px #a855f7, 0 0 28px #6b21a8; }
+        }
+        .name-fx-mythic {
+            background: linear-gradient(90deg, #fde047, #f472b6, #38bdf8, #34d399, #fde047);
+            background-size: 260% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 900 !important;
+            animation: storeMythicShift 2.6s linear infinite;
+            filter: drop-shadow(0 0 8px rgba(244, 114, 182, 0.55));
+        }
+        @keyframes storeMythicShift {
+            0% { background-position: 0% center; }
+            100% { background-position: 260% center; }
+        }
+        .store-title-pill {
+            display: inline-block;
+            padding: 2px 7px;
+            margin-left: 6px;
+            border-radius: 999px;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 0.7px;
+            color: #fef3c7;
+            background: rgba(180, 83, 9, 0.35);
+            border: 1px solid rgba(251, 191, 36, 0.75);
+        }
+        .store-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+        .store-tab-btn {
+            padding: 7px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(251, 191, 36, 0.32);
+            background: rgba(28, 12, 6, 0.78);
+            color: #fde68a;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.14s;
+        }
+        .store-tab-btn.active {
+            background: linear-gradient(90deg, #b45309, #d97706);
+            border-color: #fde047;
+            color: #fffbeb;
+            box-shadow: 0 0 14px rgba(245, 158, 11, 0.45);
+        }
+        .store-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 10px;
+        }
+        .store-card {
+            background: rgba(20, 9, 4, 0.88);
+            border: 1px solid rgba(251, 191, 36, 0.28);
+            border-radius: 14px;
+            padding: 13px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .store-card.owned {
+            border-color: rgba(52, 211, 153, 0.6);
+        }
+        .store-card.equipped {
+            border-color: #fde047;
+            box-shadow: 0 0 18px rgba(253, 224, 71, 0.22);
+        }
+        .store-preview-box {
+            height: 54px;
+            border-radius: 10px;
+            background: rgba(12, 6, 3, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px;
+        }
         .r100-board-wrap {
             width: 100%;
             max-width: 500px;
@@ -1307,6 +1420,119 @@
             from { box-shadow: 0 0 8px rgba(249, 115, 22, 0.55); transform: scale(1); }
             to { box-shadow: 0 0 16px rgba(253, 224, 71, 0.9); transform: scale(1.04); }
         }
+        /* Direct-Purchase Store Animated Name Effects */
+        .name-fx-cyber {
+            color: #e0f2fe !important;
+            font-weight: 800 !important;
+            text-shadow: 0 0 6px #38bdf8, 0 0 14px #0284c7, 0 0 22px #0369a1;
+            animation: storeCyberPulse 1.4s ease-in-out infinite alternate;
+        }
+        @keyframes storeCyberPulse {
+            from { text-shadow: 0 0 5px #38bdf8, 0 0 12px #0284c7; }
+            to { text-shadow: 0 0 9px #7dd3fc, 0 0 20px #38bdf8, 0 0 28px #0284c7; }
+        }
+        .name-fx-gold {
+            color: #fef9c3 !important;
+            font-weight: 800 !important;
+            text-shadow: 0 0 6px #fde047, 0 0 14px #f59e0b, 0 0 22px #b45309;
+            animation: storeGoldPulse 1.5s ease-in-out infinite alternate;
+        }
+        @keyframes storeGoldPulse {
+            from { text-shadow: 0 0 5px #fde047, 0 0 12px #d97706; }
+            to { text-shadow: 0 0 10px #fef08a, 0 0 20px #f59e0b, 0 0 28px #b45309; }
+        }
+        .name-fx-violet {
+            color: #f3e8ff !important;
+            font-weight: 800 !important;
+            text-shadow: 0 0 6px #c084fc, 0 0 14px #9333ea, 0 0 22px #581c87;
+            animation: storeVioletPulse 1.4s ease-in-out infinite alternate;
+        }
+        @keyframes storeVioletPulse {
+            from { text-shadow: 0 0 5px #c084fc, 0 0 12px #7e22ce; }
+            to { text-shadow: 0 0 10px #e9d5ff, 0 0 20px #a855f7, 0 0 28px #6b21a8; }
+        }
+        .name-fx-mythic {
+            background: linear-gradient(90deg, #fde047, #f472b6, #38bdf8, #34d399, #fde047);
+            background-size: 260% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 900 !important;
+            animation: storeMythicShift 2.6s linear infinite;
+            filter: drop-shadow(0 0 8px rgba(244, 114, 182, 0.55));
+        }
+        @keyframes storeMythicShift {
+            0% { background-position: 0% center; }
+            100% { background-position: 260% center; }
+        }
+        .store-title-pill {
+            display: inline-block;
+            padding: 2px 7px;
+            margin-left: 6px;
+            border-radius: 999px;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 0.7px;
+            color: #fef3c7;
+            background: rgba(180, 83, 9, 0.35);
+            border: 1px solid rgba(251, 191, 36, 0.75);
+        }
+        .store-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+        .store-tab-btn {
+            padding: 7px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(251, 191, 36, 0.32);
+            background: rgba(28, 12, 6, 0.78);
+            color: #fde68a;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.14s;
+        }
+        .store-tab-btn.active {
+            background: linear-gradient(90deg, #b45309, #d97706);
+            border-color: #fde047;
+            color: #fffbeb;
+            box-shadow: 0 0 14px rgba(245, 158, 11, 0.45);
+        }
+        .store-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 10px;
+        }
+        .store-card {
+            background: rgba(20, 9, 4, 0.88);
+            border: 1px solid rgba(251, 191, 36, 0.28);
+            border-radius: 14px;
+            padding: 13px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .store-card.owned {
+            border-color: rgba(52, 211, 153, 0.6);
+        }
+        .store-card.equipped {
+            border-color: #fde047;
+            box-shadow: 0 0 18px rgba(253, 224, 71, 0.22);
+        }
+        .store-preview-box {
+            height: 54px;
+            border-radius: 10px;
+            background: rgba(12, 6, 3, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px;
+        }
         .r100-board-wrap {
             width: 100%;
             max-width: 500px;
@@ -1392,6 +1618,7 @@
         </div>
 
         <div style="display:flex; align-items:center; gap:8px;">
+            <button id="headerStoreBtn" class="btn btn-amber" onclick="openStoreModal()" style="padding:7px 12px; font-size:11px; display:inline-flex; align-items:center;">Store</button>
             <button id="headerFriendsBtn" class="btn btn-ghost" onclick="openFriendsModal()" style="padding:7px 11px; font-size:11px; display:inline-flex; align-items:center;">Friends<span id="friendsNotifBadge" class="notif-badge hidden">0</span></button>
             <button id="headerAuthBtn" class="btn btn-ghost" onclick="openAuthModal('register')" style="padding:7px 12px; font-size:11px;">Sign In / Save ELO</button>
             <div id="headerUserBox" class="hidden" style="display:flex; align-items:center; gap:8px;">
@@ -2101,6 +2328,35 @@
                     <div style="font-size:12px; color:#94a3b8; padding:12px; text-align:center;">No friends added yet — type a username above to send a request.</div>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- Direct-Purchase Cosmetics Store Modal (Powered by Polar.sh) -->
+    <div id="storeModal" class="modal-backdrop hidden" onclick="if (event.target === this) closeStoreModal()">
+        <div class="modal-card" style="max-width:740px; max-height:86vh; overflow-y:auto;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+                <div>
+                    <div style="font-size:18px; font-weight:900; color:#fffbeb; letter-spacing:0.4px;">MindDrop Store</div>
+                    <div style="font-size:11px; color:#fde68a; margin-top:2px;">Direct cosmetics unlocked permanently on your account via Polar.sh checkout.</div>
+                </div>
+                <button type="button" onclick="closeStoreModal()" style="background:none; border:none; color:#94a3b8; font-size:18px; cursor:pointer;">X</button>
+            </div>
+
+            <div id="storeGuestBanner" class="hidden" style="background:rgba(180,83,9,0.22); border:1px solid rgba(251,191,36,0.45); border-radius:12px; padding:10px 12px; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+                <span style="font-size:12px; color:#fde68a; font-weight:700;">Sign in to purchase and equip cosmetics across all devices.</span>
+                <button type="button" class="btn btn-cyan" onclick="closeStoreModal(); openAuthModal('register');" style="padding:6px 12px; font-size:11px;">Sign In / Create Account</button>
+            </div>
+
+            <div class="store-tabs">
+                <button type="button" class="store-tab-btn active" data-slot="nameStyle" onclick="switchStoreTab('nameStyle')">Name Effects</button>
+                <button type="button" class="store-tab-btn" data-slot="title" onclick="switchStoreTab('title')">Player Titles</button>
+                <button type="button" class="store-tab-btn" data-slot="coinSkin" onclick="switchStoreTab('coinSkin')">Gold Rush 100 Coins</button>
+                <button type="button" class="store-tab-btn" data-slot="fortTheme" onclick="switchStoreTab('fortTheme')">Canyon Wars Forts</button>
+            </div>
+
+            <div id="storeActionMsg" class="hidden" style="font-size:12px; font-weight:700; margin-bottom:10px; padding:8px 10px; border-radius:8px; background:rgba(15,23,42,0.75); border:1px solid rgba(251,191,36,0.35);"></div>
+
+            <div id="storeItemsGrid" class="store-grid"></div>
         </div>
     </div>
 
@@ -2949,6 +3205,7 @@
                     nm.style.cssText = 'font-weight:800; font-size:13px; color:#fffbeb;';
                     nm.textContent = f.username;
                     if (f.onFire || (f.winStreak || 0) > 3) nm.classList.add('name-on-fire');
+                    else if (f.nameCssClass) nm.classList.add(f.nameCssClass);
                     const meta = document.createElement('span');
                     meta.className = 'elo-pill mono';
                     meta.style.marginLeft = '2px';
@@ -3168,8 +3425,189 @@
             loadLiveCounts();
         }
 
+        const STORE_NAME_FX_CLASSES = ['name-fx-cyber', 'name-fx-gold', 'name-fx-violet', 'name-fx-mythic'];
+        let myStoreVisuals = {};
+        let storeState = { items: [], isAccount: false, ownedStoreItems: [], equippedStore: {}, activeTab: 'nameStyle' };
+
+        function showStoreMsg(text, isError) {
+            const el = document.getElementById('storeActionMsg');
+            if (!el) return;
+            if (!text) { el.classList.add('hidden'); return; }
+            el.textContent = text;
+            el.style.color = isError ? '#fda4af' : '#6ee7b7';
+            el.classList.remove('hidden');
+        }
+
+        function openStoreModal() {
+            document.getElementById('storeModal').classList.remove('hidden');
+            showStoreMsg('', false);
+            loadStoreCatalog();
+        }
+
+        function closeStoreModal() {
+            document.getElementById('storeModal').classList.add('hidden');
+        }
+
+        function switchStoreTab(slot) {
+            storeState.activeTab = slot;
+            document.querySelectorAll('.store-tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.slot === slot);
+            });
+            renderStoreGrid();
+        }
+
+        async function loadStoreCatalog() {
+            try {
+                const token = getAuthToken();
+                const headers = token ? { Authorization: `Bearer ${token}` } : {};
+                const res = await fetch('/api/store', { headers });
+                if (!res.ok) return;
+                const data = await res.json();
+                storeState.items = data.items || [];
+                storeState.isAccount = Boolean(data.isAccount);
+                storeState.ownedStoreItems = data.ownedStoreItems || [];
+                storeState.equippedStore = data.equippedStore || {};
+                if (data.storeVisuals) myStoreVisuals = data.storeVisuals;
+
+                const guestBanner = document.getElementById('storeGuestBanner');
+                if (guestBanner) {
+                    guestBanner.classList.toggle('hidden', storeState.isAccount);
+                }
+                renderStoreGrid();
+            } catch {}
+        }
+
+        async function equipStoreCosmetic(slot, itemId) {
+            const token = getAuthToken();
+            if (!token) {
+                closeStoreModal();
+                openAuthModal('register');
+                return;
+            }
+            try {
+                const res = await fetch('/api/store/equip', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${token}`,
+                    },
+                    body: JSON.stringify({ slot, itemId }),
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    showStoreMsg(data.error || 'Could not update cosmetic.', true);
+                    return;
+                }
+                storeState.equippedStore = data.equippedStore || {};
+                if (data.storeVisuals) myStoreVisuals = data.storeVisuals;
+                showStoreMsg(itemId ? 'Cosmetic equipped!' : 'Cosmetic unequipped.', false);
+                renderStoreGrid();
+                loadHomeProfile();
+                loadLeaderboard();
+            } catch {
+                showStoreMsg('Network error updating cosmetic.', true);
+            }
+        }
+
+        function renderStoreGrid() {
+            const grid = document.getElementById('storeItemsGrid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            const items = (storeState.items || []).filter(i => i.slot === storeState.activeTab);
+            const ownedSet = new Set(storeState.ownedStoreItems || []);
+            const eq = storeState.equippedStore || {};
+            const previewUsername = (authUser && authUser.username) ? authUser.username : 'Outlaw';
+
+            items.forEach(item => {
+                const isOwned = ownedSet.has(item.id);
+                const isEquipped = eq[item.slot] === item.id;
+
+                const card = document.createElement('div');
+                card.className = 'store-card' + (isOwned ? ' owned' : '') + (isEquipped ? ' equipped' : '');
+
+                const top = document.createElement('div');
+                const headerRow = document.createElement('div');
+                headerRow.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:8px;';
+                const titleEl = document.createElement('div');
+                titleEl.style.cssText = 'font-size:13px; font-weight:800; color:#fffbeb;';
+                titleEl.textContent = item.name;
+                const priceEl = document.createElement('span');
+                priceEl.className = 'mono';
+                priceEl.style.cssText = 'font-size:11px; font-weight:800; color:' + (isOwned ? '#6ee7b7' : '#fde047') + ';';
+                priceEl.textContent = isEquipped ? 'EQUIPPED' : (isOwned ? 'OWNED' : item.priceDisplay);
+                headerRow.append(titleEl, priceEl);
+
+                const preview = document.createElement('div');
+                preview.className = 'store-preview-box';
+                if (item.slot === 'nameStyle') {
+                    const sp = document.createElement('span');
+                    sp.className = 'mono ' + item.cssClass;
+                    sp.style.fontSize = '15px';
+                    sp.textContent = previewUsername;
+                    preview.appendChild(sp);
+                } else if (item.slot === 'title') {
+                    const pill = document.createElement('span');
+                    pill.className = 'store-title-pill mono';
+                    pill.style.cssText = 'margin:0; font-size:11px; padding:4px 10px; color:' + (item.previewColor || '#fde047') + '; border-color:' + (item.previewColor || '#fde047') + ';';
+                    pill.textContent = item.titleText;
+                    preview.appendChild(pill);
+                } else if (item.slot === 'coinSkin' && Array.isArray(item.coinColors)) {
+                    const disc = document.createElement('div');
+                    disc.style.cssText = `width:34px; height:34px; border-radius:50%; background:radial-gradient(circle at 32% 32%, ${item.coinColors[0]}, ${item.coinColors[1]} 55%, ${item.coinColors[2]}); border:2.5px solid ${item.coinColors[3]}; box-shadow:0 0 12px ${item.coinColors[1]};`;
+                    preview.appendChild(disc);
+                } else if (item.slot === 'fortTheme' && item.fortColors) {
+                    const fort = document.createElement('div');
+                    fort.style.cssText = `width:44px; height:28px; border-radius:6px; background:${item.fortColors.body}; border:2.5px solid ${item.fortColors.trim}; position:relative; box-shadow:0 4px 10px rgba(0,0,0,0.5);`;
+                    const flag = document.createElement('div');
+                    flag.style.cssText = `position:absolute; top:-10px; right:4px; width:12px; height:8px; background:${item.fortColors.flag}; clip-path:polygon(0 0, 100% 45%, 0 100%);`;
+                    fort.appendChild(flag);
+                    preview.appendChild(fort);
+                }
+
+                const desc = document.createElement('div');
+                desc.style.cssText = 'font-size:11px; color:#cbd5e1; line-height:1.4; margin-top:8px;';
+                desc.textContent = item.desc;
+
+                top.append(headerRow, preview, desc);
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.style.cssText = 'width:100%; padding:8px 10px; font-size:11px;';
+                if (isEquipped) {
+                    btn.className = 'btn btn-ghost';
+                    btn.textContent = 'Unequip';
+                    btn.onclick = () => equipStoreCosmetic(item.slot, null);
+                } else if (isOwned) {
+                    btn.className = 'btn btn-cyan';
+                    btn.textContent = 'Equip';
+                    btn.onclick = () => equipStoreCosmetic(item.slot, item.id);
+                } else if (!storeState.isAccount) {
+                    btn.className = 'btn btn-amber';
+                    btn.textContent = `Sign In to Buy (${item.priceDisplay})`;
+                    btn.onclick = () => { closeStoreModal(); openAuthModal('register'); };
+                } else if (item.checkoutUrl) {
+                    btn.className = 'btn btn-amber';
+                    btn.textContent = `Buy (${item.priceDisplay})`;
+                    btn.onclick = () => {
+                        window.open(item.checkoutUrl, '_blank', 'noopener,noreferrer');
+                        showStoreMsg('Polar.sh checkout opened in a new tab. Once paid, reopen Store or refresh to equip.', false);
+                    };
+                } else {
+                    btn.className = 'btn btn-ghost';
+                    btn.textContent = `Buy (${item.priceDisplay}) — Setup Polar Link`;
+                    btn.onclick = () => {
+                        showStoreMsg(`Checkout link not yet configured on server (set POLAR_CHECKOUT_${item.id.toUpperCase()} on Render).`, true);
+                    };
+                }
+
+                card.append(top, btn);
+                grid.appendChild(card);
+            });
+        }
+
         function applyProfileToHome(p) {
             if (!p) return;
+            if (p.storeVisuals) myStoreVisuals = p.storeVisuals;
             document.getElementById('homeEloValue').textContent = `${p.elo} ELO`;
             const badge = document.getElementById('homeRankBadge');
             badge.textContent = p.rank ? p.rank.name : 'BRONZE';
@@ -3182,14 +3620,19 @@
 
             const lvl = p.levelInfo || { level: 1, title: 'GREENHORN', currentLevelXp: 0, nextLevelXp: 100, progressPct: 0 };
             document.getElementById('homeLevelBadge').textContent = String(lvl.level);
-            document.getElementById('homeLevelTitle').textContent = lvl.title || 'GREENHORN';
+            const customTitle = p.storeVisuals && p.storeVisuals.customTitle;
+            document.getElementById('homeLevelTitle').textContent = customTitle || lvl.title || 'GREENHORN';
             document.getElementById('homeXpText').textContent = `${lvl.currentLevelXp} / ${lvl.nextLevelXp} XP to LVL ${lvl.level + 1}`;
             document.getElementById('homeXpBar').style.width = `${Math.max(0, Math.min(100, lvl.progressPct || 0))}%`;
 
             const streak = Number(p.winStreak) || 0;
             const onFire = Boolean(p.onFire || streak > 3);
             const hdrUser = document.getElementById('headerUsername');
-            if (hdrUser) hdrUser.classList.toggle('name-on-fire', onFire);
+            if (hdrUser) {
+                hdrUser.classList.remove('name-on-fire', ...STORE_NAME_FX_CLASSES);
+                if (onFire) hdrUser.classList.add('name-on-fire');
+                else if (p.storeVisuals && p.storeVisuals.nameCssClass) hdrUser.classList.add(p.storeVisuals.nameCssClass);
+            }
             const streakPill = document.getElementById('homeStreakPill');
             if (streakPill) {
                 if (onFire) {
@@ -3237,7 +3680,14 @@
             const nameSpan = document.createElement('span');
             nameSpan.textContent = isMe ? `${p.name} (YOU)` : p.name;
             if (p.onFire || (p.winStreak || 0) > 3) nameSpan.className = 'name-on-fire';
+            else if (p.nameCssClass) nameSpan.className = p.nameCssClass;
             tdName.appendChild(nameSpan);
+            if (p.customTitle) {
+                const tp = document.createElement('span');
+                tp.className = 'store-title-pill mono';
+                tp.textContent = p.customTitle;
+                tdName.appendChild(tp);
+            }
             if (p.onFire || (p.winStreak || 0) > 3) {
                 const fp = document.createElement('span');
                 fp.className = 'streak-fire-pill mono';
@@ -6104,9 +6554,10 @@
                 clashCtx.lineWidth = 2.2;
                 clashCtx.beginPath(); clashCtx.roundRect(-sz, -sz + 4, sz * 2, sz * 1.75, 6); clashCtx.fill(); clashCtx.stroke();
 
-                // Team-colored battlements & trim
-                clashCtx.fillStyle = isMine ? '#0369a1' : '#991b1b';
-                clashCtx.strokeStyle = isMine ? '#7dd3fc' : '#fca5a5';
+                // Team-colored battlements & trim (supports equipped Store Fort Theme)
+                const myFort = (isMine && myStoreVisuals && myStoreVisuals.fortColors) ? myStoreVisuals.fortColors : null;
+                clashCtx.fillStyle = myFort ? myFort.body : (isMine ? '#0369a1' : '#991b1b');
+                clashCtx.strokeStyle = myFort ? myFort.trim : (isMine ? '#7dd3fc' : '#fca5a5');
                 clashCtx.lineWidth = 2;
                 clashCtx.beginPath(); clashCtx.roundRect(-sz * 0.84, -sz * 0.72, sz * 1.68, sz * 1.15, 5); clashCtx.fill(); clashCtx.stroke();
 
@@ -6131,7 +6582,7 @@
                 // Fluttering Team Flag on corner mast
                 clashCtx.strokeStyle = '#fde68a'; clashCtx.lineWidth = 1.6;
                 clashCtx.beginPath(); clashCtx.moveTo(sz * 0.72, -sz * 0.5); clashCtx.lineTo(sz * 0.72, -sz - 10); clashCtx.stroke();
-                clashCtx.fillStyle = isMine ? '#38bdf8' : '#ef4444';
+                clashCtx.fillStyle = myFort ? myFort.flag : (isMine ? '#38bdf8' : '#ef4444');
                 clashCtx.beginPath();
                 clashCtx.moveTo(sz * 0.72, -sz - 10);
                 clashCtx.lineTo(sz * 0.72 + 12, -sz - 7 + flagWave);
@@ -7070,11 +7521,16 @@
         let r100DropAnim = null; // { r, c, side, steel, y, vy }
 
         function drawR100Coin(ctx, cx, cy, rad, isMine, steel) {
+            const myCoin = (isMine && !steel && myStoreVisuals && Array.isArray(myStoreVisuals.coinColors)) ? myStoreVisuals.coinColors : null;
             const cg = ctx.createRadialGradient(cx - rad * 0.3, cy - rad * 0.3, 1, cx, cy, rad);
             if (steel) {
                 cg.addColorStop(0, '#f8fafc');
                 cg.addColorStop(0.55, isMine ? '#38bdf8' : '#f87171');
                 cg.addColorStop(1, '#1e293b');
+            } else if (myCoin) {
+                cg.addColorStop(0, myCoin[0]);
+                cg.addColorStop(0.55, myCoin[1]);
+                cg.addColorStop(1, myCoin[2]);
             } else if (isMine) {
                 cg.addColorStop(0, '#bae6fd');
                 cg.addColorStop(0.55, '#0284c7');
@@ -7089,7 +7545,7 @@
 
             // Outer beveled coin rim
             ctx.lineWidth = steel ? 3 : 1.8;
-            ctx.strokeStyle = steel ? '#e2e8f0' : (isMine ? '#7dd3fc' : '#fca5a5');
+            ctx.strokeStyle = steel ? '#e2e8f0' : (myCoin ? myCoin[3] : (isMine ? '#7dd3fc' : '#fca5a5'));
             ctx.stroke();
 
             // Inner engraved Wild West emblem

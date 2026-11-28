@@ -16,6 +16,7 @@ const rush100Engine = require('./rush100Engine');
 const eloStore = require('./eloStore');
 const authStore = require('./authStore');
 const socialStore = require('./socialStore');
+const storeCatalog = require('./storeCatalog');
 const bloxCloud = require('./bloxCloudClient');
 
 engine.setExtraPlayerCountFn(() => passEngine.getHumanCount() + quickDrawEngine.getStats().players + bountyHuntEngine.getStats().players + clashEngine.getStats().players + rush100Engine.getStats().players);
@@ -24,7 +25,11 @@ const app = express();
 const port = process.env.PORT || 3005;
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({
+    verify: (req, res, buf) => {
+        req.rawBody = buf.toString('utf8');
+    },
+}));
 
 // Allow X (Twitter) Player Card iframe embedding on /embed
 app.get('/embed', (req, res) => {
@@ -111,7 +116,7 @@ function requireAccount(req, res, next) {
     const auth = String(req.headers.authorization || '');
     const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
     const user = authStore.verifyToken(token);
-    if (!user) return res.status(401).json({ error: 'Please sign in to use the Friends List.' });
+    if (!user) return res.status(401).json({ error: 'Please sign in to continue.' });
     req.account = user;
     next();
 }
@@ -142,6 +147,94 @@ app.post('/api/friends/invite', requireAccount, (req, res) => {
     const out = socialStore.sendInvite(req.account, toUserId, game, roomCode);
     if (out.error) return res.status(400).json({ error: out.error });
     res.json(out);
+});
+
+// Direct-Purchase Cosmetics Store (Powered by Polar.sh)
+const processedPolarWebhookIds = new Set();
+
+app.get('/api/store', (req, res) => {
+    const auth = String(req.headers.authorization || '');
+    const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+    const user = authStore.verifyToken(token);
+    const profile = user ? eloStore.getProfile(user.id, user.username, true) : null;
+    const items = storeCatalog.STORE_ITEMS.map(item => ({
+        ...item,
+        checkoutUrl: user ? storeCatalog.getCheckoutUrlForItem(item.id, user) : null,
+    }));
+    res.json({
+        items,
+        isAccount: Boolean(user),
+        ownedStoreItems: profile ? (profile.ownedStoreItems || []) : [],
+        equippedStore: profile ? (profile.equippedStore || {}) : {},
+        storeVisuals: profile ? profile.storeVisuals : storeCatalog.resolveStoreVisuals({}),
+    });
+});
+
+app.post('/api/store/equip', requireAccount, (req, res) => {
+    const { slot, itemId } = req.body || {};
+    const out = eloStore.equipStoreItem(req.account.id, slot, itemId || null);
+    if (out.error) return res.status(400).json({ error: out.error });
+    res.json(out);
+});
+
+app.post('/api/store/polar/webhook', (req, res) => {
+    const secret = (process.env.POLAR_WEBHOOK_SECRET || '').trim();
+    if (!secret) {
+        return res.status(503).json({ error: 'POLAR_WEBHOOK_SECRET is not configured on this server.' });
+    }
+    const rawBody = typeof req.rawBody === 'string' ? req.rawBody : JSON.stringify(req.body || {});
+    if (!storeCatalog.verifyPolarWebhookSignature(rawBody, req.headers, secret)) {
+        return res.status(401).json({ error: 'Invalid Polar.sh webhook signature.' });
+    }
+
+    const webhookId = String(req.headers['webhook-id'] || '').trim();
+    if (webhookId && processedPolarWebhookIds.has(webhookId)) {
+        return res.json({ ok: true, duplicate: true });
+    }
+
+    const event = req.body || {};
+    const type = String(event.type || '');
+    const data = event.data || {};
+    const isPaidOrder = type === 'order.paid' || (type === 'order.created' && data.status === 'paid');
+
+    if (webhookId) {
+        processedPolarWebhookIds.add(webhookId);
+        if (processedPolarWebhookIds.size > 1000) {
+            const first = processedPolarWebhookIds.values().next().value;
+            processedPolarWebhookIds.delete(first);
+        }
+    }
+
+    if (!isPaidOrder) {
+        return res.json({ ok: true, ignored: type });
+    }
+
+    const meta = (data.metadata && typeof data.metadata === 'object') ? data.metadata : {};
+    let userId = String(meta.userId || '').trim();
+    if (!userId && meta.username) {
+        const found = authStore.findByUsername(meta.username);
+        if (found) userId = found.id;
+    }
+
+    let itemId = String(meta.itemId || '').trim();
+    if (!itemId && data.product && data.product.name) {
+        const matched = storeCatalog.findItemByName(data.product.name);
+        if (matched) itemId = matched.id;
+    }
+
+    if (!userId || !itemId) {
+        console.warn('[MindDrop Store] Polar webhook paid order missing userId or itemId:', { userId, itemId, productName: data.product && data.product.name });
+        return res.status(200).json({ ok: false, reason: 'missing_metadata' });
+    }
+
+    const out = eloStore.unlockStoreItem(userId, itemId);
+    if (out.error) {
+        console.warn('[MindDrop Store] Failed to unlock store item:', out.error, { userId, itemId });
+        return res.status(200).json({ ok: false, reason: out.error });
+    }
+
+    console.log(`[MindDrop Store] Unlocked ${itemId} for account ${userId} via verified Polar.sh webhook.`);
+    return res.json({ ok: true, unlocked: itemId, userId });
 });
 
 const server = http.createServer(app);

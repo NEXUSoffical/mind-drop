@@ -6,6 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 const bloxCloud = require('./bloxCloudClient');
+const storeCatalog = require('./storeCatalog');
 
 const DATA_DIR = path.join(__dirname, '../data');
 const DATA_FILE = path.join(DATA_DIR, 'ratings.json');
@@ -125,6 +126,8 @@ class EloStore {
         }
         if (typeof rec.winStreak !== 'number' || Number.isNaN(rec.winStreak)) rec.winStreak = 0;
         if (typeof rec.bestStreak !== 'number' || Number.isNaN(rec.bestStreak)) rec.bestStreak = rec.winStreak;
+        if (!Array.isArray(rec.ownedStoreItems)) rec.ownedStoreItems = [];
+        if (!rec.equippedStore || typeof rec.equippedStore !== 'object') rec.equippedStore = {};
         return rec.xp;
     }
 
@@ -142,6 +145,8 @@ class EloStore {
                 draws: 0,
                 winStreak: 0,
                 bestStreak: 0,
+                ownedStoreItems: [],
+                equippedStore: {},
             };
         } else {
             if (displayName) this.ratings[key].name = displayName;
@@ -153,9 +158,62 @@ class EloStore {
             ...rec,
             winStreak: rec.winStreak || 0,
             onFire: (rec.winStreak || 0) > 3,
+            storeVisuals: storeCatalog.resolveStoreVisuals(rec.equippedStore),
             rank: this.getRankForElo(rec.elo),
             levelInfo: this.getLevelInfo(rec.xp),
             nextAiTier: this.getAiTierForElo(rec.elo).label,
+        };
+    }
+
+    unlockStoreItem(rawKey, itemId) {
+        const item = storeCatalog.getItemById(itemId);
+        if (!item) return { error: 'Unknown store item.' };
+        const key = this._cleanKey(rawKey);
+        this.getProfile(key, '', true);
+        const rec = this.ratings[key];
+        if (!rec.ownedStoreItems.includes(item.id)) {
+            rec.ownedStoreItems.push(item.id);
+        }
+        // Auto-equip newly purchased item
+        rec.equippedStore[item.slot] = item.id;
+        rec.isAccount = true;
+        this._save();
+        return {
+            ok: true,
+            item,
+            ownedStoreItems: rec.ownedStoreItems,
+            equippedStore: rec.equippedStore,
+            storeVisuals: storeCatalog.resolveStoreVisuals(rec.equippedStore),
+        };
+    }
+
+    equipStoreItem(rawKey, slot, itemId) {
+        const key = this._cleanKey(rawKey);
+        this.getProfile(key, '', true);
+        const rec = this.ratings[key];
+        if (!itemId) {
+            delete rec.equippedStore[slot];
+            this._save();
+            return {
+                ok: true,
+                ownedStoreItems: rec.ownedStoreItems,
+                equippedStore: rec.equippedStore,
+                storeVisuals: storeCatalog.resolveStoreVisuals(rec.equippedStore),
+            };
+        }
+        const item = storeCatalog.getItemById(itemId);
+        if (!item) return { error: 'Item not found.' };
+        if (!rec.ownedStoreItems.includes(item.id)) {
+            return { error: 'Purchase this item first before equipping.' };
+        }
+        rec.equippedStore[item.slot] = item.id;
+        this._save();
+        return {
+            ok: true,
+            item,
+            ownedStoreItems: rec.ownedStoreItems,
+            equippedStore: rec.equippedStore,
+            storeVisuals: storeCatalog.resolveStoreVisuals(rec.equippedStore),
         };
     }
 
@@ -247,19 +305,25 @@ class EloStore {
         const ranked = Object.values(this.ratings)
             .filter(r => r.isAccount && (r.wins + r.losses + r.draws) > 0)
             .sort((a, b) => (b.elo - a.elo) || (b.wins - a.wins))
-            .map((r, idx) => ({
-                position: idx + 1,
-                key: r.key,
-                name: r.name || 'Fighter',
-                elo: r.elo,
-                level: this.getLevelInfo(this._ensureXp(r)).level,
-                winStreak: r.winStreak || 0,
-                onFire: (r.winStreak || 0) > 3,
-                wins: r.wins,
-                losses: r.losses,
-                draws: r.draws,
-                rank: this.getRankForElo(r.elo),
-            }));
+            .map((r, idx) => {
+                this._ensureXp(r);
+                const sv = storeCatalog.resolveStoreVisuals(r.equippedStore);
+                return {
+                    position: idx + 1,
+                    key: r.key,
+                    name: r.name || 'Fighter',
+                    nameCssClass: sv.nameCssClass,
+                    customTitle: sv.customTitle,
+                    elo: r.elo,
+                    level: this.getLevelInfo(r.xp).level,
+                    winStreak: r.winStreak || 0,
+                    onFire: (r.winStreak || 0) > 3,
+                    wins: r.wins,
+                    losses: r.losses,
+                    draws: r.draws,
+                    rank: this.getRankForElo(r.elo),
+                };
+            });
 
         const cleanMyKey = myKey ? this._cleanKey(myKey) : null;
         const me = cleanMyKey ? (ranked.find(r => r.key === cleanMyKey) || null) : null;
