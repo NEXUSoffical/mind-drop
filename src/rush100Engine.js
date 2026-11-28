@@ -382,6 +382,21 @@ class Rush100Engine {
                 const powId = player.loadout[tierIdx] || DEFAULT_LOADOUT[tierIdx];
                 if (player.earnedPowerups.length < 4) {
                     player.earnedPowerups.push(powId);
+                } else {
+                    // Hand is full (4/4): auto-replace the lowest-tier Power-Up if the new one is a higher tier
+                    let lowestIdx = -1;
+                    let lowestTier = ln.tier;
+                    for (let i = 0; i < player.earnedPowerups.length; i++) {
+                        const existing = POWERUP_MAP.get(player.earnedPowerups[i]);
+                        const exTier = existing ? existing.tier : 4;
+                        if (exTier < lowestTier) {
+                            lowestTier = exTier;
+                            lowestIdx = i;
+                        }
+                    }
+                    if (lowestIdx !== -1) {
+                        player.earnedPowerups[lowestIdx] = powId;
+                    }
                 }
                 awarded.push({ tier: ln.tier, powerupId: powId, cells: ln.cells });
             }
