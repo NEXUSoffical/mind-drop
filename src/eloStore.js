@@ -14,6 +14,11 @@ const BASE_ELO = 0;
 const MIN_ELO = 0;
 const K_FACTOR = 32;
 
+// Owner / founder complimentary cosmetic grants (lowercase username -> item IDs)
+const FOUNDER_GRANTS = {
+    kierannb: ['name_mythic'],
+};
+
 class EloStore {
     constructor() {
         this.ratings = {};
@@ -40,8 +45,12 @@ class EloStore {
             this.ratings = { ...this.ratings, ...remote };
             let repaired = false;
             for (const rec of Object.values(this.ratings)) {
-                if (rec && (typeof rec.elo !== 'number' || !Number.isFinite(rec.elo))) {
+                if (!rec) continue;
+                if (typeof rec.elo !== 'number' || !Number.isFinite(rec.elo)) {
                     this._ensureXp(rec);
+                    repaired = true;
+                }
+                if (this._applyFounderGrants(rec)) {
                     repaired = true;
                 }
             }
@@ -131,6 +140,26 @@ class EloStore {
         return rec.xp;
     }
 
+    _applyFounderGrants(rec) {
+        if (!rec || !rec.isAccount || !rec.name) return false;
+        const grants = FOUNDER_GRANTS[String(rec.name).trim().toLowerCase()];
+        if (!grants || !grants.length) return false;
+        this._ensureXp(rec);
+        let changed = false;
+        for (const itemId of grants) {
+            const item = storeCatalog.getItemById(itemId);
+            if (!item) continue;
+            if (!rec.ownedStoreItems.includes(item.id)) {
+                rec.ownedStoreItems.push(item.id);
+                if (!rec.equippedStore[item.slot]) {
+                    rec.equippedStore[item.slot] = item.id;
+                }
+                changed = true;
+            }
+        }
+        return changed;
+    }
+
     getProfile(rawKey, displayName, isAccount = false) {
         const key = this._cleanKey(rawKey);
         if (!this.ratings[key]) {
@@ -154,6 +183,9 @@ class EloStore {
             this._ensureXp(this.ratings[key]);
         }
         const rec = this.ratings[key];
+        if (this._applyFounderGrants(rec)) {
+            this._save();
+        }
         return {
             ...rec,
             winStreak: rec.winStreak || 0,
