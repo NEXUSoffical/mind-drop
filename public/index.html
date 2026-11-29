@@ -4084,6 +4084,11 @@
                     const disc = document.createElement('div');
                     disc.style.cssText = `width:78px; height:78px; border-radius:50%; background:radial-gradient(circle at 32% 32%, ${item.coinColors[0]}, ${item.coinColors[1]} 55%, ${item.coinColors[2]}); border:4px solid ${item.coinColors[3]}; box-shadow:0 0 26px ${item.coinColors[1]};`;
                     preview.appendChild(disc);
+                } else if (item.slot === 'fortTheme' && item.artUrl) {
+                    const art = document.createElement('div');
+                    art.className = 'emote-art-stage';
+                    art.style.cssText = `width:132px; height:132px; border-radius:16px; background-image:url('${item.artUrl}'); background-size:200% 200%; background-position:${item.artPos || '0% 0%'}; border:2.5px solid ${item.previewColor || '#fde047'}; box-shadow:0 0 26px ${item.fortColors && item.fortColors.glow ? item.fortColors.glow : 'rgba(251,191,36,0.45)'}, 0 10px 24px rgba(0,0,0,0.7);`;
+                    preview.appendChild(art);
                 } else if (item.slot === 'fortTheme' && item.fortColors) {
                     const fort = document.createElement('div');
                     fort.style.cssText = `width:92px; height:58px; border-radius:10px; background:${item.fortColors.body}; border:4px solid ${item.fortColors.trim}; position:relative; box-shadow:0 10px 24px rgba(0,0,0,0.65);`;
@@ -6623,6 +6628,11 @@
         clashArenaImg.onload = () => { clashArenaLoaded = true; };
         clashArenaImg.src = '/clash-arena-map.jpg?v=1';
 
+        const storeFortsImg = new Image();
+        let storeFortsLoaded = false;
+        storeFortsImg.onload = () => { storeFortsLoaded = true; };
+        storeFortsImg.src = '/store-forts.jpg?v=1';
+
         function resizeClashCanvas() {
             if (!clashCanvas || !clashCtx) return;
             const rect = clashCanvas.getBoundingClientRect();
@@ -7106,29 +7116,49 @@
                 clashCtx.lineWidth = 2.2;
                 clashCtx.beginPath(); clashCtx.roundRect(-sz, -sz + 4, sz * 2, sz * 1.75, 6); clashCtx.fill(); clashCtx.stroke();
 
-                // Team-colored battlements & trim (supports equipped Store Fort Theme)
+                // Team-colored battlements & trim (supports equipped Store Fort Theme + painted 3D Fort art!)
                 const myFort = (isMine && myStoreVisuals && myStoreVisuals.fortColors) ? myStoreVisuals.fortColors : null;
-                clashCtx.fillStyle = myFort ? myFort.body : (isMine ? '#0369a1' : '#991b1b');
-                clashCtx.strokeStyle = myFort ? myFort.trim : (isMine ? '#7dd3fc' : '#fca5a5');
-                clashCtx.lineWidth = 2;
-                clashCtx.beginPath(); clashCtx.roundRect(-sz * 0.84, -sz * 0.72, sz * 1.68, sz * 1.15, 5); clashCtx.fill(); clashCtx.stroke();
+                const myFortQuad = (isMine && myStoreVisuals && Array.isArray(myStoreVisuals.fortArtQuad)) ? myStoreVisuals.fortArtQuad : null;
 
-                // Fort center star / watchtower turret guard
-                if (isKing) {
-                    // Gold Sheriff Star crest on Main Saloon Fort
-                    clashCtx.fillStyle = '#fde047';
+                if (myFort && myFortQuad && storeFortsLoaded) {
+                    const qw = storeFortsImg.naturalWidth / 2;
+                    const qh = storeFortsImg.naturalHeight / 2;
+                    clashCtx.save();
+                    clashCtx.shadowColor = myFort.glow || myFort.trim;
+                    clashCtx.shadowBlur = 14;
                     clashCtx.beginPath();
-                    for (let k = 0; k < 10; k++) {
-                        const r = k % 2 === 0 ? 10 : 4.5;
-                        const a = (k * Math.PI) / 5 - Math.PI / 2;
-                        if (k === 0) clashCtx.moveTo(Math.cos(a) * r, Math.sin(a) * r - 2);
-                        else clashCtx.lineTo(Math.cos(a) * r, Math.sin(a) * r - 2);
-                    }
-                    clashCtx.closePath(); clashCtx.fill();
+                    clashCtx.roundRect(-sz * 1.08, -sz * 1.05, sz * 2.16, sz * 2.02, 8);
+                    clashCtx.clip();
+                    clashCtx.drawImage(storeFortsImg, myFortQuad[0] * qw, myFortQuad[1] * qh, qw, qh, -sz * 1.08, -sz * 1.05, sz * 2.16, sz * 2.02);
+                    clashCtx.restore();
+                    clashCtx.strokeStyle = myFort.trim;
+                    clashCtx.lineWidth = 2.6;
+                    clashCtx.beginPath();
+                    clashCtx.roundRect(-sz * 1.08, -sz * 1.05, sz * 2.16, sz * 2.02, 8);
+                    clashCtx.stroke();
                 } else {
-                    // Mini cowboy guard hat on top of Outpost Tower
-                    clashCtx.fillStyle = '#fde68a'; clashCtx.beginPath(); clashCtx.arc(0, -2, 4.5, 0, Math.PI * 2); clashCtx.fill();
-                    clashCtx.fillStyle = '#1c0c06'; clashCtx.fillRect(-9, -6, 18, 2.5); clashCtx.fillRect(-5, -10.5, 10, 5);
+                    clashCtx.fillStyle = myFort ? myFort.body : (isMine ? '#0369a1' : '#991b1b');
+                    clashCtx.strokeStyle = myFort ? myFort.trim : (isMine ? '#7dd3fc' : '#fca5a5');
+                    clashCtx.lineWidth = 2;
+                    clashCtx.beginPath(); clashCtx.roundRect(-sz * 0.84, -sz * 0.72, sz * 1.68, sz * 1.15, 5); clashCtx.fill(); clashCtx.stroke();
+
+                    // Fort center star / watchtower turret guard
+                    if (isKing) {
+                        // Gold Sheriff Star crest on Main Saloon Fort
+                        clashCtx.fillStyle = '#fde047';
+                        clashCtx.beginPath();
+                        for (let k = 0; k < 10; k++) {
+                            const r = k % 2 === 0 ? 10 : 4.5;
+                            const a = (k * Math.PI) / 5 - Math.PI / 2;
+                            if (k === 0) clashCtx.moveTo(Math.cos(a) * r, Math.sin(a) * r - 2);
+                            else clashCtx.lineTo(Math.cos(a) * r, Math.sin(a) * r - 2);
+                        }
+                        clashCtx.closePath(); clashCtx.fill();
+                    } else {
+                        // Mini cowboy guard hat on top of Outpost Tower
+                        clashCtx.fillStyle = '#fde68a'; clashCtx.beginPath(); clashCtx.arc(0, -2, 4.5, 0, Math.PI * 2); clashCtx.fill();
+                        clashCtx.fillStyle = '#1c0c06'; clashCtx.fillRect(-9, -6, 18, 2.5); clashCtx.fillRect(-5, -10.5, 10, 5);
+                    }
                 }
 
                 // Fluttering Team Flag on corner mast
