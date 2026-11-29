@@ -1634,6 +1634,11 @@
             .clash-card-artbox { height: 36px; }
             .clash-cost-badge { width: 22px; height: 22px; font-size: 11px; top: -6px; left: -4px; }
             .clash-desktop-hint { display: none; }
+            #viewRush100 { padding: 10px 8px 12px; }
+            .r100-board-wrap { max-width: min(100%, 360px); }
+            .r100-pow-bar { gap: 5px; margin-top: 8px; }
+            .r100-pow-btn { min-width: 76px; flex: 1 1 22%; padding: 5px 4px 6px; font-size: 10px; border-radius: 11px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+            .r100-pow-btn .clash-card-artbox { min-width: 0 !important; width: 100%; height: 42px !important; }
         }
     </style>
 </head>
@@ -8011,9 +8016,10 @@
         requestAnimationFrame(renderR100CanvasFrame);
 
         if (r100Canvas) {
+            r100Canvas.style.touchAction = 'none';
             const getCellFromEvent = (e) => {
                 const rect = r100Canvas.getBoundingClientRect();
-                const pad = 10;
+                const pad = 14 * (rect.width / (r100sz || 500));
                 const cell = (rect.width - pad * 2) / 10;
                 const c = Math.max(0, Math.min(9, Math.floor((e.clientX - rect.left - pad) / cell)));
                 const r = Math.max(0, Math.min(9, Math.floor((e.clientY - rect.top - pad) / cell)));
@@ -8022,6 +8028,7 @@
             r100Canvas.addEventListener('pointermove', (e) => { r100HoverCell = getCellFromEvent(e); });
             r100Canvas.addEventListener('pointerleave', () => { r100HoverCell = null; });
             r100Canvas.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
                 if (!r100Ws || r100Ws.readyState !== 1 || !r100LastSnap || r100LastSnap.state !== 'PLAYING') return;
                 if (r100LastSnap.turnSide !== r100Side) return;
                 const { r, c } = getCellFromEvent(e);
@@ -8155,11 +8162,21 @@
                 document.getElementById('r100RedBar').style.width = `${oppCount}%`;
 
                 const myTurn = snap.state === 'PLAYING' && snap.turnSide === r100Side;
+                const armedDef = (myTurn && r100ArmedPowerup) ? r100PowerupMap[r100ArmedPowerup] : null;
+                const boardWrap = r100Canvas ? r100Canvas.parentElement : null;
+                if (boardWrap) {
+                    boardWrap.style.borderColor = armedDef ? '#38bdf8' : '#b45309';
+                    boardWrap.style.boxShadow = armedDef
+                        ? '0 0 28px rgba(56, 189, 248, 0.72), 0 18px 46px rgba(0, 0, 0, 0.72)'
+                        : '0 18px 46px rgba(0, 0, 0, 0.72), inset 0 0 0 2px rgba(253, 224, 71, 0.35)';
+                }
                 const stEl = document.getElementById('r100TurnStatus');
                 stEl.textContent = snap.state === 'FINISHED'
                     ? 'MATCH OVER'
-                    : (myTurn ? (snap.dropsLeftThisTurn > 1 ? 'YOUR TURN (2 DROPS!)' : 'YOUR TURN!') : `${opp ? opp.name : 'RIVAL'}'S TURN...`);
-                stEl.style.color = myTurn ? '#34d399' : '#fde68a';
+                    : (armedDef
+                        ? `ARMED: ${armedDef.name.toUpperCase()} — TAP BOARD TO FIRE!`
+                        : (myTurn ? (snap.dropsLeftThisTurn > 1 ? `YOUR TURN (${snap.dropsLeftThisTurn} DROPS!)` : 'YOUR TURN!') : `${opp ? opp.name : 'RIVAL'}'S TURN...`));
+                stEl.style.color = armedDef ? '#38bdf8' : (myTurn ? '#34d399' : '#fde68a');
 
                 if (snap.lastEvent && snap.lastEvent.text) {
                     document.getElementById('r100EventFeed').textContent = snap.lastEvent.text;
@@ -8195,7 +8212,7 @@
                         artBox.style.minWidth = '88px';
 
                         const lbl = document.createElement('span');
-                        lbl.textContent = r100ArmedPowerup === pid ? 'CLICK BOARD!' : p.name;
+                        lbl.textContent = r100ArmedPowerup === pid ? 'TAP BOARD!' : p.name;
                         btn.append(tBadge, artBox, lbl);
 
                         btn.onclick = () => {
@@ -8206,6 +8223,9 @@
                             } else {
                                 r100ArmedPowerup = r100ArmedPowerup === pid ? null : pid;
                                 renderR100Ui(snap);
+                                if (r100ArmedPowerup && r100Canvas) {
+                                    r100Canvas.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                                }
                             }
                         };
                         bar.appendChild(btn);
