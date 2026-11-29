@@ -153,6 +153,74 @@ const STORE_ITEMS = [
         previewColor: '#a855f7',
         desc: 'Obsidian fortress towers with glowing amethyst flags in Canyon Wars.',
     },
+
+    // PREMIUM ANIMATED MATCH EMOTES & TAUNTS
+    {
+        id: 'emote_69',
+        slot: 'emote',
+        name: '69 Taunt',
+        priceDisplay: '$1.99',
+        priceCents: 199,
+        emoteText: '69',
+        fxClass: 'emote-fx-gold',
+        previewColor: '#fde047',
+        desc: 'Drop the iconic glowing golden 69 taunt bubble in any match.',
+    },
+    {
+        id: 'emote_griddy',
+        slot: 'emote',
+        name: 'Hit The Griddy',
+        priceDisplay: '$2.99',
+        priceCents: 299,
+        emoteText: 'HIT THE GRIDDY!',
+        fxClass: 'emote-fx-neon',
+        previewColor: '#f472b6',
+        desc: 'Flex on your rival with an animated neon HIT THE GRIDDY! taunt bubble.',
+    },
+    {
+        id: 'emote_skill_issue',
+        slot: 'emote',
+        name: 'Skill Issue',
+        priceDisplay: '$1.99',
+        priceCents: 199,
+        emoteText: 'SKILL ISSUE',
+        fxClass: 'emote-fx-crimson',
+        previewColor: '#fb7185',
+        desc: 'Hit your opponent with a blazing crimson SKILL ISSUE taunt.',
+    },
+    {
+        id: 'emote_cooked',
+        slot: 'emote',
+        name: "You're Cooked",
+        priceDisplay: '$2.99',
+        priceCents: 299,
+        emoteText: "YOU'RE COOKED!",
+        fxClass: 'emote-fx-fire',
+        previewColor: '#fb923c',
+        desc: 'Blazing flame-border taunt bubble to roast your rival mid-match.',
+    },
+    {
+        id: 'emote_ez',
+        slot: 'emote',
+        name: 'EZ Clap',
+        priceDisplay: '$1.99',
+        priceCents: 199,
+        emoteText: 'EZ CLAP',
+        fxClass: 'emote-fx-cyber',
+        previewColor: '#38bdf8',
+        desc: 'Electric cyan EZ CLAP victory taunt across all matches.',
+    },
+    {
+        id: 'emote_touch_grass',
+        slot: 'emote',
+        name: 'Touch Grass',
+        priceDisplay: '$2.99',
+        priceCents: 299,
+        emoteText: 'TOUCH GRASS',
+        fxClass: 'emote-fx-emerald',
+        previewColor: '#34d399',
+        desc: 'Glowing emerald TOUCH GRASS taunt for sweaty opponents.',
+    },
 ];
 
 const ITEM_MAP = new Map(STORE_ITEMS.map(i => [i.id, i]));
@@ -183,12 +251,17 @@ function getCheckoutUrlForItem(itemId, user) {
     }
 }
 
-function resolveStoreVisuals(equippedStore) {
+function resolveStoreVisuals(equippedStore, ownedStoreItems) {
     const eq = equippedStore && typeof equippedStore === 'object' ? equippedStore : {};
+    const owned = Array.isArray(ownedStoreItems) ? ownedStoreItems : [];
     const nameItem = eq.nameStyle ? getItemById(eq.nameStyle) : null;
     const titleItem = eq.title ? getItemById(eq.title) : null;
     const coinItem = eq.coinSkin ? getItemById(eq.coinSkin) : null;
     const fortItem = eq.fortTheme ? getItemById(eq.fortTheme) : null;
+    const ownedEmotes = owned
+        .map(id => getItemById(id))
+        .filter(item => item && item.slot === 'emote')
+        .map(item => ({ id: item.id, text: item.emoteText, fxClass: item.fxClass || '', color: item.previewColor || '#fde047' }));
     return {
         nameStyle: nameItem ? nameItem.id : null,
         nameCssClass: nameItem ? nameItem.cssClass : null,
@@ -198,6 +271,7 @@ function resolveStoreVisuals(equippedStore) {
         coinColors: coinItem ? coinItem.coinColors : null,
         fortTheme: fortItem ? fortItem.id : null,
         fortColors: fortItem ? fortItem.fortColors : null,
+        ownedEmotes,
     };
 }
 

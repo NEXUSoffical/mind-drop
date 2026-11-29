@@ -190,7 +190,7 @@ class EloStore {
             ...rec,
             winStreak: rec.winStreak || 0,
             onFire: (rec.winStreak || 0) > 3,
-            storeVisuals: storeCatalog.resolveStoreVisuals(rec.equippedStore),
+            storeVisuals: storeCatalog.resolveStoreVisuals(rec.equippedStore, rec.ownedStoreItems),
             rank: this.getRankForElo(rec.elo),
             levelInfo: this.getLevelInfo(rec.xp),
             nextAiTier: this.getAiTierForElo(rec.elo).label,
@@ -215,7 +215,7 @@ class EloStore {
             item,
             ownedStoreItems: rec.ownedStoreItems,
             equippedStore: rec.equippedStore,
-            storeVisuals: storeCatalog.resolveStoreVisuals(rec.equippedStore),
+            storeVisuals: storeCatalog.resolveStoreVisuals(rec.equippedStore, rec.ownedStoreItems),
         };
     }
 
@@ -230,7 +230,7 @@ class EloStore {
                 ok: true,
                 ownedStoreItems: rec.ownedStoreItems,
                 equippedStore: rec.equippedStore,
-                storeVisuals: storeCatalog.resolveStoreVisuals(rec.equippedStore),
+                storeVisuals: storeCatalog.resolveStoreVisuals(rec.equippedStore, rec.ownedStoreItems),
             };
         }
         const item = storeCatalog.getItemById(itemId);
@@ -245,7 +245,7 @@ class EloStore {
             item,
             ownedStoreItems: rec.ownedStoreItems,
             equippedStore: rec.equippedStore,
-            storeVisuals: storeCatalog.resolveStoreVisuals(rec.equippedStore),
+            storeVisuals: storeCatalog.resolveStoreVisuals(rec.equippedStore, rec.ownedStoreItems),
         };
     }
 

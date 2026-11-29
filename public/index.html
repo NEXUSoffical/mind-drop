@@ -1704,6 +1704,41 @@
             border-color: #fb7185;
             box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72), 0 0 22px rgba(251, 113, 133, 0.55);
         }
+        .emote-bubble.emote-fx-gold {
+            border-color: #fde047;
+            background: linear-gradient(180deg, #78350f 0%, #2a1207 100%);
+            box-shadow: 0 0 28px rgba(253, 224, 71, 0.8), 0 14px 32px rgba(0,0,0,0.75);
+        }
+        .emote-bubble.emote-fx-neon {
+            border-color: #f472b6;
+            background: linear-gradient(135deg, #4a044e 0%, #1e1b4b 50%, #0f172a 100%);
+            box-shadow: 0 0 28px rgba(244, 114, 182, 0.85), 0 0 14px rgba(56, 189, 248, 0.65);
+        }
+        .emote-bubble.emote-fx-crimson {
+            border-color: #f43f5e;
+            background: linear-gradient(180deg, #7f1d1d 0%, #1c0707 100%);
+            box-shadow: 0 0 28px rgba(244, 63, 94, 0.85), 0 14px 32px rgba(0,0,0,0.75);
+        }
+        .emote-bubble.emote-fx-fire {
+            border-color: #fb923c;
+            background: linear-gradient(180deg, #9a3412 0%, #2a0c04 100%);
+            box-shadow: 0 0 30px rgba(249, 115, 22, 0.9), 0 0 16px rgba(253, 224, 71, 0.7);
+        }
+        .emote-bubble.emote-fx-cyber {
+            border-color: #38bdf8;
+            background: linear-gradient(180deg, #0c4a6e 0%, #082f49 100%);
+            box-shadow: 0 0 28px rgba(56, 189, 248, 0.85), 0 14px 32px rgba(0,0,0,0.75);
+        }
+        .emote-bubble.emote-fx-emerald {
+            border-color: #34d399;
+            background: linear-gradient(180deg, #065f46 0%, #022c22 100%);
+            box-shadow: 0 0 28px rgba(52, 211, 153, 0.85), 0 14px 32px rgba(0,0,0,0.75);
+        }
+        .emote-btn.premium {
+            border-color: #fde047;
+            box-shadow: 0 0 10px rgba(253, 224, 71, 0.35);
+            color: #fffbeb;
+        }
         .emote-bubble-who {
             font-size: 10px;
             font-weight: 800;
@@ -2489,6 +2524,7 @@
 
             <div class="store-tabs">
                 <button type="button" class="store-tab-btn active" data-slot="nameStyle" onclick="switchStoreTab('nameStyle')">Name Effects</button>
+                <button type="button" class="store-tab-btn" data-slot="emote" onclick="switchStoreTab('emote')">Emotes &amp; Taunts</button>
                 <button type="button" class="store-tab-btn" data-slot="title" onclick="switchStoreTab('title')">Player Titles</button>
                 <button type="button" class="store-tab-btn" data-slot="coinSkin" onclick="switchStoreTab('coinSkin')">Gold Rush 100 Coins</button>
                 <button type="button" class="store-tab-btn" data-slot="fortTheme" onclick="switchStoreTab('fortTheme')">Canyon Wars Forts</button>
@@ -2541,6 +2577,7 @@
             { id: 'oof', text: 'OOF!' },
             { id: 'rematch', text: 'REMATCH!' },
         ];
+        let myStoreVisuals = {};
         let lastEmoteSentAt = 0;
 
         function sendQuickEmote(game, emoteId) {
@@ -2552,12 +2589,12 @@
             sock.send(JSON.stringify({ type: 'EMOTE', emoteId }));
         }
 
-        function showEmoteBubble(senderName, text, isMine) {
+        function showEmoteBubble(senderName, text, isMine, fxClass = '') {
             const layer = document.getElementById('emoteBubbleOverlay');
             if (!layer) return;
             while (layer.children.length >= 2) layer.firstChild.remove();
             const el = document.createElement('div');
-            el.className = 'emote-bubble ' + (isMine ? 'mine' : 'rival');
+            el.className = 'emote-bubble ' + (isMine ? 'mine' : 'rival') + (fxClass ? ` ${fxClass}` : '');
             const who = document.createElement('div');
             who.className = 'emote-bubble-who mono';
             who.textContent = isMine ? `${senderName} (YOU)` : senderName;
@@ -2576,8 +2613,10 @@
             setTimeout(() => { if (el.parentNode) el.remove(); }, 2450);
         }
 
-        (function initQuickEmoteBars() {
+        function renderQuickEmoteBars() {
+            const ownedEmotes = (myStoreVisuals && Array.isArray(myStoreVisuals.ownedEmotes)) ? myStoreVisuals.ownedEmotes : [];
             document.querySelectorAll('.emote-bar[data-emote-game]').forEach(bar => {
+                bar.innerHTML = '';
                 const game = bar.dataset.emoteGame;
                 QUICK_EMOTES.forEach(em => {
                     const btn = document.createElement('button');
@@ -2587,8 +2626,18 @@
                     btn.onclick = () => sendQuickEmote(game, em.id);
                     bar.appendChild(btn);
                 });
+                ownedEmotes.forEach(em => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'emote-btn premium';
+                    if (em.color) btn.style.borderColor = em.color;
+                    btn.textContent = em.text;
+                    btn.onclick = () => sendQuickEmote(game, em.id);
+                    bar.appendChild(btn);
+                });
             });
-        })();
+        }
+        renderQuickEmoteBars();
 
         // Detect X Player Card / iframe embed mode for ultra-compact zero-scroll layout
         (function initEmbedMode() {
@@ -3641,7 +3690,6 @@
         }
 
         const STORE_NAME_FX_CLASSES = ['name-fx-cyber', 'name-fx-gold', 'name-fx-violet', 'name-fx-mythic'];
-        let myStoreVisuals = {};
         let storeState = { items: [], isAccount: false, ownedStoreItems: [], equippedStore: {}, activeTab: 'nameStyle' };
 
         function showStoreMsg(text, isError) {
@@ -3760,6 +3808,11 @@
                     sp.style.fontSize = '15px';
                     sp.textContent = previewUsername;
                     preview.appendChild(sp);
+                } else if (item.slot === 'emote') {
+                    const pill = document.createElement('span');
+                    pill.style.cssText = `padding:5px 12px; border-radius:12px; font-family:'Rye', Georgia, serif; font-size:13px; color:#fffbeb; border:2px solid ${item.previewColor || '#fde047'}; background:rgba(28,12,6,0.92); box-shadow:0 0 14px ${item.previewColor || '#fde047'};`;
+                    pill.textContent = item.emoteText || item.name;
+                    preview.appendChild(pill);
                 } else if (item.slot === 'title') {
                     const pill = document.createElement('span');
                     pill.className = 'store-title-pill mono';
@@ -3788,7 +3841,11 @@
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.style.cssText = 'width:100%; padding:8px 10px; font-size:11px;';
-                if (isEquipped) {
+                if (item.slot === 'emote' && isOwned) {
+                    btn.className = 'btn btn-ghost';
+                    btn.disabled = true;
+                    btn.textContent = 'Unlocked in Matches';
+                } else if (isEquipped) {
                     btn.className = 'btn btn-ghost';
                     btn.textContent = 'Unequip';
                     btn.onclick = () => equipStoreCosmetic(item.slot, null);
@@ -3822,7 +3879,10 @@
 
         function applyProfileToHome(p) {
             if (!p) return;
-            if (p.storeVisuals) myStoreVisuals = p.storeVisuals;
+            if (p.storeVisuals) {
+                myStoreVisuals = p.storeVisuals;
+                renderQuickEmoteBars();
+            }
             document.getElementById('homeEloValue').textContent = `${p.elo} ELO`;
             const badge = document.getElementById('homeRankBadge');
             badge.textContent = p.rank ? p.rank.name : 'BRONZE';
@@ -4166,7 +4226,7 @@
                     return;
                 }
                 if (msg.type === 'EMOTE') {
-                    showEmoteBubble(msg.senderName || 'Outlaw', msg.text || '', msg.senderId === selfId);
+                    showEmoteBubble(msg.senderName || 'Outlaw', msg.text || '', msg.senderId === selfId, msg.fxClass || '');
                     return;
                 }
 
@@ -7328,7 +7388,7 @@
                     }
                     renderClashUi(msg.snapshot);
                 } else if (msg.type === 'EMOTE') {
-                    showEmoteBubble(msg.senderName || 'Outlaw', msg.text || '', msg.senderId === clashSelfId);
+                    showEmoteBubble(msg.senderName || 'Outlaw', msg.text || '', msg.senderId === clashSelfId, msg.fxClass || '');
                 } else if (msg.type === 'CLASH_GAME_OVER') {
                     renderClashUi(msg.snapshot, msg.winner, msg.reason, msg.eloChanges);
                     loadHomeProfile();
@@ -8268,7 +8328,7 @@
                     }
                     renderR100Ui(msg.snapshot);
                 } else if (msg.type === 'EMOTE') {
-                    showEmoteBubble(msg.senderName || 'Outlaw', msg.text || '', msg.senderId === r100SelfId);
+                    showEmoteBubble(msg.senderName || 'Outlaw', msg.text || '', msg.senderId === r100SelfId, msg.fxClass || '');
                 } else if (msg.type === 'R100_GAME_OVER') {
                     renderR100Ui(msg.snapshot, msg.winner, msg.reason, msg.eloChanges);
                     loadHomeProfile();

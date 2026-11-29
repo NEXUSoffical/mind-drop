@@ -3,6 +3,9 @@
  * Zero emojis, 1.5s anti-spam cooldown, live broadcast to room players + optional AI reply.
  */
 
+const storeCatalog = require('./storeCatalog');
+const eloStore = require('./eloStore');
+
 const TAUNTS = [
     { id: 'yeehaw', text: 'YEEHAW!' },
     { id: 'nice', text: 'NICE SHOT!' },
@@ -24,7 +27,23 @@ const AI_REPLIES = {
 
 function handleRoomEmote(participants, sender, rawEmoteId, sendFn) {
     if (!sender || !Array.isArray(participants)) return false;
-    const taunt = TAUNT_MAP.get(String(rawEmoteId || '').trim().toLowerCase());
+    const cleanId = String(rawEmoteId || '').trim().toLowerCase();
+    let taunt = TAUNT_MAP.get(cleanId);
+    let fxClass = '';
+
+    // Check premium Store Emotes (requires verified ownership on sender's BloxCloud account)
+    if (!taunt) {
+        const storeItem = storeCatalog.getItemById(cleanId);
+        if (storeItem && storeItem.slot === 'emote') {
+            const pKey = sender.profileKey || sender.id;
+            const profile = pKey ? eloStore.getProfile(pKey, sender.name || '', Boolean(sender.isAccount)) : null;
+            if (!profile || !Array.isArray(profile.ownedStoreItems) || !profile.ownedStoreItems.includes(storeItem.id)) {
+                return false;
+            }
+            taunt = { id: storeItem.id, text: storeItem.emoteText };
+            fxClass = storeItem.fxClass || '';
+        }
+    }
     if (!taunt) return false;
 
     const now = Date.now();
@@ -37,6 +56,7 @@ function handleRoomEmote(participants, sender, rawEmoteId, sendFn) {
         senderName: sender.name || 'Outlaw',
         emoteId: taunt.id,
         text: taunt.text,
+        fxClass,
     };
 
     for (const p of participants) {
