@@ -6851,7 +6851,12 @@
                 const c = clashCardsMap[clashDragState.cardId];
                 const g = document.createElement('div');
                 g.className = 'clash-drag-ghost';
-                g.textContent = c ? `${c.name} (${c.cost})` : clashDragState.cardId;
+                g.style.cssText = 'display:flex; flex-direction:column; align-items:center; gap:4px; width:72px; padding:5px;';
+                const thumb = createClashCardPortrait(clashDragState.cardId, 48);
+                const lbl = document.createElement('div');
+                lbl.style.cssText = 'font-size:10px; font-weight:800; line-height:1.1;';
+                lbl.textContent = c ? `${c.name}` : clashDragState.cardId;
+                g.append(thumb, lbl);
                 document.body.appendChild(g);
                 clashDragState.ghostEl = g;
             }
@@ -7000,17 +7005,41 @@
             renderClashDeckBuilder();
         }
 
-        function createClashCardPortrait(cardId, heightPx = 58) {
+        const CLASH_CARD_ART = {
+            // Sheet 1: clash-cards-1.jpg
+            rattler:    { url: '/clash-cards-1.jpg?v=1', pos: '0% 0%' },
+            tumbleweed: { url: '/clash-cards-1.jpg?v=1', pos: '100% 0%' },
+            bandits:    { url: '/clash-cards-1.jpg?v=1', pos: '0% 100%' },
+            gunslinger: { url: '/clash-cards-1.jpg?v=1', pos: '100% 100%' },
+            // Sheet 2: clash-cards-2.jpg
+            medic:      { url: '/clash-cards-2.jpg?v=1', pos: '0% 0%' },
+            bomber:     { url: '/clash-cards-2.jpg?v=1', pos: '100% 0%' },
+            mustang:    { url: '/clash-cards-2.jpg?v=1', pos: '0% 100%' },
+            sniper:     { url: '/clash-cards-2.jpg?v=1', pos: '100% 100%' },
+            // Sheet 3: clash-cards-3.jpg
+            barrage:    { url: '/clash-cards-3.jpg?v=1', pos: '0% 0%' },
+            blizzard:   { url: '/clash-cards-3.jpg?v=1', pos: '100% 0%' },
+            brawler:    { url: '/clash-cards-3.jpg?v=1', pos: '0% 100%' },
+            cannon:     { url: '/clash-cards-3.jpg?v=1', pos: '100% 100%' },
+            // Sheet 4: clash-cards-4.jpg
+            gatling:    { url: '/clash-cards-4.jpg?v=1', pos: '0% 0%' },
+            bull:       { url: '/clash-cards-4.jpg?v=1', pos: '100% 0%' },
+            wagon:      { url: '/clash-cards-4.jpg?v=1', pos: '0% 100%' },
+            titan:      { url: '/clash-cards-4.jpg?v=1', pos: '100% 100%' },
+        };
+
+        function createClashCardPortrait(cardId, heightPx = 64) {
             const artBox = document.createElement('div');
             artBox.className = 'clash-card-artbox';
             artBox.style.height = `${heightPx}px`;
             artBox.style.width = '100%';
-            if (cardId === 'barrage') {
-                // Reuse our crisp painted TNT explosion artwork for TNT Barrage!
-                artBox.style.backgroundImage = "url('/r100-tier7.jpg?v=1')";
+            const art = CLASH_CARD_ART[cardId];
+            if (art) {
+                artBox.style.backgroundImage = `url('${art.url}')`;
                 artBox.style.backgroundSize = '200% 200%';
-                artBox.style.backgroundPosition = '0% 0%';
-                artBox.style.boxShadow = 'inset 0 0 14px rgba(0,0,0,0.45)';
+                artBox.style.backgroundPosition = art.pos;
+                artBox.style.backgroundRepeat = 'no-repeat';
+                artBox.style.boxShadow = 'inset 0 0 12px rgba(0,0,0,0.42)';
                 return artBox;
             }
             artBox.style.background = CLASH_CARD_BG[cardId] || 'radial-gradient(circle at 50% 45%, #78350f, #1c0c06 85%)';
@@ -7040,7 +7069,7 @@
             cost.style.cssText = 'width:24px; height:24px; font-size:12px; top:-6px; left:-5px;';
             cost.textContent = String(c.cost);
 
-            const artBox = createClashCardPortrait(c.id, 60);
+            const artBox = createClashCardPortrait(c.id, 72);
 
             const nm = document.createElement('div');
             nm.style.cssText = 'font-size:11px; font-weight:800; line-height:1.15; margin-top:2px;';
@@ -7186,7 +7215,7 @@
                 cost.textContent = String(c.cost);
 
                 // Crisp illustrated character card portrait with custom elemental backdrop!
-                const artBox = createClashCardPortrait(cardId, 54);
+                const artBox = createClashCardPortrait(cardId, window.innerWidth <= 640 ? 46 : 62);
 
                 const nm = document.createElement('div');
                 nm.style.cssText = 'font-size:11px; font-weight:800; line-height:1.15; margin-top:2px;';
