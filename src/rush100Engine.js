@@ -7,6 +7,7 @@
 const crypto = require('crypto');
 const bloxCloud = require('./bloxCloudClient');
 const eloStore = require('./eloStore');
+const { handleRoomEmote } = require('./taunts');
 
 const ROWS = 10;
 const COLS = 10;
@@ -279,6 +280,8 @@ class Rush100Engine {
                 this._dropChip(room, player, Number(msg.col));
             } else if (msg.type === 'USE_POWERUP' && room.state === 'PLAYING' && room.turnSide === player.side) {
                 this._usePowerup(room, player, String(msg.powerupId || ''), Number(msg.row), Number(msg.col));
+            } else if (msg.type === 'EMOTE') {
+                handleRoomEmote(room.players, player, msg.emoteId, (s, p) => this._send(s, p));
             } else if (msg.type === 'REMATCH' && room.state === 'FINISHED' && room.players.length === 2) {
                 this._rematch(room);
             }

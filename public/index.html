@@ -1639,6 +1639,94 @@
             .r100-pow-bar { gap: 5px; margin-top: 8px; }
             .r100-pow-btn { min-width: 76px; flex: 1 1 22%; padding: 5px 4px 6px; font-size: 10px; border-radius: 11px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
             .r100-pow-btn .clash-card-artbox { min-width: 0 !important; width: 100%; height: 42px !important; }
+            .emote-btn { padding: 5px 7px; font-size: 9.5px; }
+        }
+        /* Wild West Quick Emotes / Taunts Bar & Animated Speech Bubbles */
+        .emote-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            max-width: 500px;
+            margin: 10px auto 0;
+        }
+        .emote-btn {
+            padding: 6px 10px;
+            border-radius: 999px;
+            border: 1.5px solid rgba(251, 191, 36, 0.55);
+            background: linear-gradient(180deg, rgba(69, 26, 3, 0.92), rgba(28, 12, 6, 0.95));
+            color: #fef3c7;
+            font-family: inherit;
+            font-size: 10.5px;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            cursor: pointer;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s;
+        }
+        .emote-btn:hover {
+            border-color: #fde047;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+        }
+        .emote-btn:active {
+            transform: scale(0.95);
+        }
+        .emote-bubble-layer {
+            position: fixed;
+            top: 76px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9500;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            width: min(92vw, 380px);
+        }
+        .emote-bubble {
+            position: relative;
+            padding: 9px 18px;
+            border-radius: 18px;
+            border: 2.5px solid #fde047;
+            background: linear-gradient(180deg, #451a03 0%, #1c0c06 100%);
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72), 0 0 22px rgba(251, 191, 36, 0.45);
+            text-align: center;
+            animation: emotePop 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .emote-bubble.mine {
+            border-color: #38bdf8;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72), 0 0 22px rgba(56, 189, 248, 0.5);
+        }
+        .emote-bubble.rival {
+            border-color: #fb7185;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72), 0 0 22px rgba(251, 113, 133, 0.55);
+        }
+        .emote-bubble-who {
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #fde68a;
+            margin-bottom: 2px;
+        }
+        .emote-bubble.mine .emote-bubble-who { color: #7dd3fc; }
+        .emote-bubble.rival .emote-bubble-who { color: #fda4af; }
+        .emote-bubble-text {
+            font-family: 'Rye', Georgia, serif;
+            font-size: 20px;
+            color: #fffbeb;
+            letter-spacing: 0.8px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+        }
+        @keyframes emotePop {
+            0% { opacity: 0; transform: translateY(16px) scale(0.72); }
+            14% { opacity: 1; transform: translateY(-2px) scale(1.06); }
+            24% { opacity: 1; transform: translateY(0) scale(1); }
+            82% { opacity: 1; transform: translateY(-4px) scale(1); }
+            100% { opacity: 0; transform: translateY(-22px) scale(0.92); }
         }
     </style>
 </head>
@@ -2000,6 +2088,7 @@
                     <button class="btn btn-ghost" onclick="leaveDuel()">Main Menu</button>
                 </div>
             </div>
+            <div class="emote-bar" data-emote-game="duel"></div>
         </section>
 
         <!-- MODE 2: DYNAMITE PASS (15s HOT POTATO ARENA) -->
@@ -2252,6 +2341,7 @@
                     <!-- 4-Card Active Hand (Click or Press 1-4, then Tap Arena to Deploy) -->
                     <div id="clashHand" class="clash-hand"></div>
                 </div>
+                <div class="emote-bar" data-emote-game="clash"></div>
                 <div class="clash-desktop-hint" style="max-width:460px; margin:6px auto 0; text-align:center; font-size:11px; color:#94a3b8;">
                     Drag a card onto the arena or tap a card (keys 1-4) then tap your side of the river to deploy.
                 </div>
@@ -2317,6 +2407,7 @@
                 <div style="max-width:500px; margin:10px auto 0; text-align:center;">
                     <div style="font-size:10px; font-weight:800; letter-spacing:1.2px; color:#fde047;">CHARGED POWER-UPS (EARNED FROM 4-IN-A-ROWS)</div>
                     <div id="r100PowerupBar" class="r100-pow-bar"></div>
+                    <div class="emote-bar" data-emote-game="rush100"></div>
                 </div>
             </div>
         </section>
@@ -2419,6 +2510,9 @@
         </div>
     </div>
 
+    <!-- Animated Wild West Match Emote / Taunt Speech Bubbles -->
+    <div id="emoteBubbleOverlay" class="emote-bubble-layer"></div>
+
     <footer>
         MindDrop 1v1 Rarity Combat • Powered by <a href="https://bloxcloud.world" target="_blank" rel="noopener noreferrer">BloxCloud</a>
     </footer>
@@ -2437,6 +2531,64 @@
                 return this;
             };
         }
+
+        // Wild West Quick Emotes / Taunts (Canyon Wars, Gold Rush 100, High-Noon Showdown)
+        const QUICK_EMOTES = [
+            { id: 'yeehaw', text: 'YEEHAW!' },
+            { id: 'nice', text: 'NICE SHOT!' },
+            { id: 'gg', text: 'GG' },
+            { id: 'slow', text: 'TOO SLOW!' },
+            { id: 'oof', text: 'OOF!' },
+            { id: 'rematch', text: 'REMATCH!' },
+        ];
+        let lastEmoteSentAt = 0;
+
+        function sendQuickEmote(game, emoteId) {
+            const now = Date.now();
+            if (now - lastEmoteSentAt < 1450) return;
+            const sock = game === 'clash' ? clashWs : (game === 'rush100' ? r100Ws : ws);
+            if (!sock || sock.readyState !== 1) return;
+            lastEmoteSentAt = now;
+            sock.send(JSON.stringify({ type: 'EMOTE', emoteId }));
+        }
+
+        function showEmoteBubble(senderName, text, isMine) {
+            const layer = document.getElementById('emoteBubbleOverlay');
+            if (!layer) return;
+            while (layer.children.length >= 2) layer.firstChild.remove();
+            const el = document.createElement('div');
+            el.className = 'emote-bubble ' + (isMine ? 'mine' : 'rival');
+            const who = document.createElement('div');
+            who.className = 'emote-bubble-who mono';
+            who.textContent = isMine ? `${senderName} (YOU)` : senderName;
+            const txt = document.createElement('div');
+            txt.className = 'emote-bubble-text';
+            txt.textContent = text;
+            el.append(who, txt);
+            layer.appendChild(el);
+            if (isMine) {
+                playSfx(660, 0.08, 'triangle', 0.11, 0);
+                playSfx(880, 0.11, 'triangle', 0.11, 0.07);
+            } else {
+                playSfx(440, 0.09, 'triangle', 0.12, 0);
+                playSfx(587, 0.12, 'triangle', 0.12, 0.08);
+            }
+            setTimeout(() => { if (el.parentNode) el.remove(); }, 2450);
+        }
+
+        (function initQuickEmoteBars() {
+            document.querySelectorAll('.emote-bar[data-emote-game]').forEach(bar => {
+                const game = bar.dataset.emoteGame;
+                QUICK_EMOTES.forEach(em => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'emote-btn';
+                    btn.textContent = em.text;
+                    btn.onclick = () => sendQuickEmote(game, em.id);
+                    bar.appendChild(btn);
+                });
+            });
+        })();
 
         // Detect X Player Card / iframe embed mode for ultra-compact zero-scroll layout
         (function initEmbedMode() {
@@ -4011,6 +4163,10 @@
 
                 if (msg.type === 'SUGGESTIONS') {
                     renderSuggestions(msg.items, 'Auto-spell:');
+                    return;
+                }
+                if (msg.type === 'EMOTE') {
+                    showEmoteBubble(msg.senderName || 'Outlaw', msg.text || '', msg.senderId === selfId);
                     return;
                 }
 
@@ -7171,6 +7327,8 @@
                         playSfx(620, 0.14, 'triangle', 0.14);
                     }
                     renderClashUi(msg.snapshot);
+                } else if (msg.type === 'EMOTE') {
+                    showEmoteBubble(msg.senderName || 'Outlaw', msg.text || '', msg.senderId === clashSelfId);
                 } else if (msg.type === 'CLASH_GAME_OVER') {
                     renderClashUi(msg.snapshot, msg.winner, msg.reason, msg.eloChanges);
                     loadHomeProfile();
@@ -8109,6 +8267,8 @@
                         triggerR100PowerupFX(evObj);
                     }
                     renderR100Ui(msg.snapshot);
+                } else if (msg.type === 'EMOTE') {
+                    showEmoteBubble(msg.senderName || 'Outlaw', msg.text || '', msg.senderId === r100SelfId);
                 } else if (msg.type === 'R100_GAME_OVER') {
                     renderR100Ui(msg.snapshot, msg.winner, msg.reason, msg.eloChanges);
                     loadHomeProfile();

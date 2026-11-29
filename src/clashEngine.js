@@ -7,6 +7,7 @@
 const crypto = require('crypto');
 const bloxCloud = require('./bloxCloudClient');
 const eloStore = require('./eloStore');
+const { handleRoomEmote } = require('./taunts');
 
 const ARENA_W = 100;
 const ARENA_H = 160;
@@ -244,6 +245,8 @@ class ClashEngine {
 
             if (msg.type === 'DEPLOY_CARD' && room.state === 'PLAYING') {
                 this._deployCard(room, player, String(msg.cardId || ''), Number(msg.x), Number(msg.y));
+            } else if (msg.type === 'EMOTE') {
+                handleRoomEmote(room.players, player, msg.emoteId, (s, p) => this._send(s, p));
             } else if (msg.type === 'REMATCH' && room.state === 'FINISHED' && room.players.length === 2) {
                 this._rematch(room);
             }

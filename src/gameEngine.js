@@ -9,6 +9,7 @@ const { PROMPTS, scoreAnswer, getSpellingSuggestions, getRandomPrompt, pickBotAn
 const eloStore = require('./eloStore');
 const bloxCloud = require('./bloxCloudClient');
 const wikiValidator = require('./wikiValidator');
+const { handleRoomEmote } = require('./taunts');
 
 const MAX_HP = 200;
 
@@ -254,6 +255,8 @@ class DuelCombatEngine {
                 const query = String(msg.query || '').trim().slice(0, 40);
                 const items = getSpellingSuggestions(duel.currentPrompt.id, query);
                 this._send(ws, { type: 'SUGGESTIONS', query, items });
+            } else if (msg.type === 'EMOTE') {
+                handleRoomEmote(duel.players, fighter, msg.emoteId, (s, p) => this._send(s, p));
             } else if (msg.type === 'REMATCH' && duel.state === 'KO') {
                 this._rematch(duel);
             }
