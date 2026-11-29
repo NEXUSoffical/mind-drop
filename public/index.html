@@ -628,58 +628,178 @@
         .store-tabs {
             display: flex;
             flex-wrap: wrap;
-            gap: 6px;
-            margin-bottom: 14px;
+            justify-content: center;
+            gap: 10px;
+            margin: 0 auto 22px;
+            max-width: 1220px;
         }
         .store-tab-btn {
-            padding: 7px 12px;
-            border-radius: 999px;
-            border: 1px solid rgba(251, 191, 36, 0.32);
-            background: rgba(28, 12, 6, 0.78);
+            padding: 11px 20px;
+            border-radius: 14px;
+            border: 2px solid rgba(251, 191, 36, 0.35);
+            background: rgba(28, 12, 6, 0.85);
             color: #fde68a;
             font-family: inherit;
-            font-size: 11px;
-            font-weight: 800;
+            font-size: 13px;
+            font-weight: 900;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
             cursor: pointer;
-            transition: all 0.14s;
+            transition: all 0.15s;
+        }
+        .store-tab-btn:hover {
+            border-color: #fde047;
+            transform: translateY(-2px);
         }
         .store-tab-btn.active {
-            background: linear-gradient(90deg, #b45309, #d97706);
-            border-color: #fde047;
-            color: #fffbeb;
-            box-shadow: 0 0 14px rgba(245, 158, 11, 0.45);
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 55%, #b45309 100%);
+            border-color: #fef08a;
+            color: #1c0c06;
+            box-shadow: 0 0 24px rgba(245, 158, 11, 0.65);
+            transform: translateY(-2px);
+        }
+        .store-fullscreen-shell {
+            width: 100vw;
+            height: 100dvh;
+            max-width: none !important;
+            max-height: none !important;
+            border-radius: 0 !important;
+            border: none !important;
+            padding: 0 0 42px 0 !important;
+            overflow-y: auto;
+            background: radial-gradient(circle at 50% 0%, #431a08 0%, #1a0a04 45%, #090402 100%) !important;
+        }
+        .store-hero-bar {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: rgba(15, 6, 2, 0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 2px solid rgba(251, 191, 36, 0.35);
+            padding: 16px 24px;
+            margin-bottom: 22px;
+        }
+        .store-hero-inner {
+            max-width: 1220px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .store-body-wrap {
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 0 22px;
         }
         .store-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-            gap: 10px;
+            grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+            gap: 18px;
         }
         .store-card {
-            background: rgba(20, 9, 4, 0.88);
-            border: 1px solid rgba(251, 191, 36, 0.28);
-            border-radius: 14px;
-            padding: 13px;
+            position: relative;
+            background: linear-gradient(180deg, rgba(36, 16, 7, 0.96) 0%, rgba(16, 7, 3, 0.98) 100%);
+            border: 2px solid rgba(251, 191, 36, 0.35);
+            border-radius: 20px;
+            padding: 16px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            gap: 10px;
+            gap: 14px;
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
+            transition: transform 0.16s, border-color 0.16s, box-shadow 0.16s;
+            overflow: hidden;
+        }
+        .store-card:hover {
+            transform: translateY(-4px);
+            border-color: #fde047;
+            box-shadow: 0 20px 44px rgba(0, 0, 0, 0.72), 0 0 26px rgba(245, 158, 11, 0.28);
         }
         .store-card.owned {
-            border-color: rgba(52, 211, 153, 0.6);
+            border-color: rgba(52, 211, 153, 0.75);
         }
         .store-card.equipped {
             border-color: #fde047;
-            box-shadow: 0 0 18px rgba(253, 224, 71, 0.22);
+            box-shadow: 0 0 28px rgba(253, 224, 71, 0.35);
         }
+        .store-rarity-tag {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 9.5px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .store-rarity-MYTHIC { background: linear-gradient(90deg, #ec4899, #a855f7, #38bdf8); color: #fff; }
+        .store-rarity-LEGENDARY { background: linear-gradient(90deg, #f59e0b, #fde047); color: #1c0c06; }
+        .store-rarity-EPIC { background: linear-gradient(90deg, #7c3aed, #c084fc); color: #fff; }
         .store-preview-box {
-            height: 54px;
-            border-radius: 10px;
-            background: rgba(12, 6, 3, 0.9);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            height: 156px;
+            border-radius: 14px;
+            background: radial-gradient(circle at 50% 45%, rgba(245, 158, 11, 0.18), rgba(10, 4, 2, 0.96) 75%);
+            border: 1.5px solid rgba(255, 255, 255, 0.1);
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 6px;
+            padding: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        .emote-art-stage {
+            width: 118px;
+            height: 118px;
+            border-radius: 16px;
+            background-size: 200% 200%;
+            background-repeat: no-repeat;
+            border: 2.5px solid rgba(253, 224, 71, 0.8);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65);
+        }
+        .emote-bubble-art {
+            width: 96px;
+            height: 96px;
+            margin: 4px auto 6px;
+            border-radius: 14px;
+            background-size: 200% 200%;
+            background-repeat: no-repeat;
+            border: 2.5px solid #fde047;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65);
+        }
+        .emote-anim-griddy {
+            animation: emoteGriddy 0.72s ease-in-out infinite;
+        }
+        @keyframes emoteGriddy {
+            0%   { transform: translateY(0) translateX(-4px) rotate(-5deg) scale(1); }
+            25%  { transform: translateY(-7px) translateX(0) rotate(0deg) scale(1.06); }
+            50%  { transform: translateY(0) translateX(4px) rotate(5deg) scale(1); }
+            75%  { transform: translateY(-7px) translateX(0) rotate(0deg) scale(1.06); }
+            100% { transform: translateY(0) translateX(-4px) rotate(-5deg) scale(1); }
+        }
+        .emote-anim-bounce {
+            animation: emoteBounce 0.9s ease-in-out infinite;
+        }
+        @keyframes emoteBounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-7px) scale(1.06); }
+        }
+        .emote-anim-shake {
+            animation: emoteShake 0.65s ease-in-out infinite;
+        }
+        @keyframes emoteShake {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-6deg) scale(1.05); }
+            75% { transform: rotate(6deg) scale(1.05); }
+        }
+        .emote-anim-clap {
+            animation: emoteClap 0.7s ease-in-out infinite;
+        }
+        @keyframes emoteClap {
+            0%, 100% { transform: scale(1); }
+            40% { transform: scale(1.1); }
+            60% { transform: scale(0.95); }
         }
         .r100-board-wrap {
             width: 100%;
@@ -1501,58 +1621,178 @@
         .store-tabs {
             display: flex;
             flex-wrap: wrap;
-            gap: 6px;
-            margin-bottom: 14px;
+            justify-content: center;
+            gap: 10px;
+            margin: 0 auto 22px;
+            max-width: 1220px;
         }
         .store-tab-btn {
-            padding: 7px 12px;
-            border-radius: 999px;
-            border: 1px solid rgba(251, 191, 36, 0.32);
-            background: rgba(28, 12, 6, 0.78);
+            padding: 11px 20px;
+            border-radius: 14px;
+            border: 2px solid rgba(251, 191, 36, 0.35);
+            background: rgba(28, 12, 6, 0.85);
             color: #fde68a;
             font-family: inherit;
-            font-size: 11px;
-            font-weight: 800;
+            font-size: 13px;
+            font-weight: 900;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
             cursor: pointer;
-            transition: all 0.14s;
+            transition: all 0.15s;
+        }
+        .store-tab-btn:hover {
+            border-color: #fde047;
+            transform: translateY(-2px);
         }
         .store-tab-btn.active {
-            background: linear-gradient(90deg, #b45309, #d97706);
-            border-color: #fde047;
-            color: #fffbeb;
-            box-shadow: 0 0 14px rgba(245, 158, 11, 0.45);
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 55%, #b45309 100%);
+            border-color: #fef08a;
+            color: #1c0c06;
+            box-shadow: 0 0 24px rgba(245, 158, 11, 0.65);
+            transform: translateY(-2px);
+        }
+        .store-fullscreen-shell {
+            width: 100vw;
+            height: 100dvh;
+            max-width: none !important;
+            max-height: none !important;
+            border-radius: 0 !important;
+            border: none !important;
+            padding: 0 0 42px 0 !important;
+            overflow-y: auto;
+            background: radial-gradient(circle at 50% 0%, #431a08 0%, #1a0a04 45%, #090402 100%) !important;
+        }
+        .store-hero-bar {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: rgba(15, 6, 2, 0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 2px solid rgba(251, 191, 36, 0.35);
+            padding: 16px 24px;
+            margin-bottom: 22px;
+        }
+        .store-hero-inner {
+            max-width: 1220px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .store-body-wrap {
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 0 22px;
         }
         .store-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-            gap: 10px;
+            grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+            gap: 18px;
         }
         .store-card {
-            background: rgba(20, 9, 4, 0.88);
-            border: 1px solid rgba(251, 191, 36, 0.28);
-            border-radius: 14px;
-            padding: 13px;
+            position: relative;
+            background: linear-gradient(180deg, rgba(36, 16, 7, 0.96) 0%, rgba(16, 7, 3, 0.98) 100%);
+            border: 2px solid rgba(251, 191, 36, 0.35);
+            border-radius: 20px;
+            padding: 16px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            gap: 10px;
+            gap: 14px;
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
+            transition: transform 0.16s, border-color 0.16s, box-shadow 0.16s;
+            overflow: hidden;
+        }
+        .store-card:hover {
+            transform: translateY(-4px);
+            border-color: #fde047;
+            box-shadow: 0 20px 44px rgba(0, 0, 0, 0.72), 0 0 26px rgba(245, 158, 11, 0.28);
         }
         .store-card.owned {
-            border-color: rgba(52, 211, 153, 0.6);
+            border-color: rgba(52, 211, 153, 0.75);
         }
         .store-card.equipped {
             border-color: #fde047;
-            box-shadow: 0 0 18px rgba(253, 224, 71, 0.22);
+            box-shadow: 0 0 28px rgba(253, 224, 71, 0.35);
         }
+        .store-rarity-tag {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 9.5px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .store-rarity-MYTHIC { background: linear-gradient(90deg, #ec4899, #a855f7, #38bdf8); color: #fff; }
+        .store-rarity-LEGENDARY { background: linear-gradient(90deg, #f59e0b, #fde047); color: #1c0c06; }
+        .store-rarity-EPIC { background: linear-gradient(90deg, #7c3aed, #c084fc); color: #fff; }
         .store-preview-box {
-            height: 54px;
-            border-radius: 10px;
-            background: rgba(12, 6, 3, 0.9);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            height: 156px;
+            border-radius: 14px;
+            background: radial-gradient(circle at 50% 45%, rgba(245, 158, 11, 0.18), rgba(10, 4, 2, 0.96) 75%);
+            border: 1.5px solid rgba(255, 255, 255, 0.1);
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 6px;
+            padding: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        .emote-art-stage {
+            width: 118px;
+            height: 118px;
+            border-radius: 16px;
+            background-size: 200% 200%;
+            background-repeat: no-repeat;
+            border: 2.5px solid rgba(253, 224, 71, 0.8);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65);
+        }
+        .emote-bubble-art {
+            width: 96px;
+            height: 96px;
+            margin: 4px auto 6px;
+            border-radius: 14px;
+            background-size: 200% 200%;
+            background-repeat: no-repeat;
+            border: 2.5px solid #fde047;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65);
+        }
+        .emote-anim-griddy {
+            animation: emoteGriddy 0.72s ease-in-out infinite;
+        }
+        @keyframes emoteGriddy {
+            0%   { transform: translateY(0) translateX(-4px) rotate(-5deg) scale(1); }
+            25%  { transform: translateY(-7px) translateX(0) rotate(0deg) scale(1.06); }
+            50%  { transform: translateY(0) translateX(4px) rotate(5deg) scale(1); }
+            75%  { transform: translateY(-7px) translateX(0) rotate(0deg) scale(1.06); }
+            100% { transform: translateY(0) translateX(-4px) rotate(-5deg) scale(1); }
+        }
+        .emote-anim-bounce {
+            animation: emoteBounce 0.9s ease-in-out infinite;
+        }
+        @keyframes emoteBounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-7px) scale(1.06); }
+        }
+        .emote-anim-shake {
+            animation: emoteShake 0.65s ease-in-out infinite;
+        }
+        @keyframes emoteShake {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-6deg) scale(1.05); }
+            75% { transform: rotate(6deg) scale(1.05); }
+        }
+        .emote-anim-clap {
+            animation: emoteClap 0.7s ease-in-out infinite;
+        }
+        @keyframes emoteClap {
+            0%, 100% { transform: scale(1); }
+            40% { transform: scale(1.1); }
+            60% { transform: scale(0.95); }
         }
         .r100-board-wrap {
             width: 100%;
@@ -2506,33 +2746,37 @@
         </div>
     </div>
 
-    <!-- Direct-Purchase Cosmetics Store Modal (Powered by Polar.sh) -->
-    <div id="storeModal" class="modal-backdrop hidden" onclick="if (event.target === this) closeStoreModal()">
-        <div class="modal-card" style="max-width:740px; max-height:86vh; overflow-y:auto;">
-            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
-                <div>
-                    <div style="font-size:18px; font-weight:900; color:#fffbeb; letter-spacing:0.4px;">MindDrop Store</div>
-                    <div style="font-size:11px; color:#fde68a; margin-top:2px;">Direct cosmetics unlocked permanently on your account via Polar.sh checkout.</div>
+    <!-- Full-Screen Bold Direct-Purchase Item Shop (Powered by Polar.sh) -->
+    <div id="storeModal" class="modal-backdrop hidden" style="padding:0;" onclick="if (event.target === this) closeStoreModal()">
+        <div class="modal-card store-fullscreen-shell">
+            <div class="store-hero-bar">
+                <div class="store-hero-inner">
+                    <div>
+                        <div class="western-font" style="font-size:30px; color:#fde047; letter-spacing:1.2px; text-shadow:0 4px 18px rgba(245,158,11,0.5);">MINDDROP ITEM SHOP</div>
+                        <div style="font-size:12px; color:#fde68a; font-weight:700; margin-top:2px;">Direct cosmetics &amp; animated emotes unlocked permanently on your account via Polar.sh.</div>
+                    </div>
+                    <button type="button" class="btn btn-rose" onclick="closeStoreModal()" style="padding:10px 20px; font-size:13px; font-weight:900;">Back to Games</button>
                 </div>
-                <button type="button" onclick="closeStoreModal()" style="background:none; border:none; color:#94a3b8; font-size:18px; cursor:pointer;">X</button>
             </div>
 
-            <div id="storeGuestBanner" class="hidden" style="background:rgba(180,83,9,0.22); border:1px solid rgba(251,191,36,0.45); border-radius:12px; padding:10px 12px; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-                <span style="font-size:12px; color:#fde68a; font-weight:700;">Sign in to purchase and equip cosmetics across all devices.</span>
-                <button type="button" class="btn btn-cyan" onclick="closeStoreModal(); openAuthModal('register');" style="padding:6px 12px; font-size:11px;">Sign In / Create Account</button>
+            <div class="store-body-wrap">
+                <div id="storeGuestBanner" class="hidden" style="background:rgba(180,83,9,0.28); border:2px solid rgba(251,191,36,0.6); border-radius:16px; padding:14px 18px; margin-bottom:18px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+                    <span style="font-size:13px; color:#fef3c7; font-weight:800;">Sign in to buy and equip cosmetics &amp; animated emotes across all devices.</span>
+                    <button type="button" class="btn btn-cyan" onclick="closeStoreModal(); openAuthModal('register');" style="padding:9px 16px; font-size:12px;">Sign In / Create Account</button>
+                </div>
+
+                <div class="store-tabs">
+                    <button type="button" class="store-tab-btn active" data-slot="emote" onclick="switchStoreTab('emote')">Emotes &amp; Taunts</button>
+                    <button type="button" class="store-tab-btn" data-slot="nameStyle" onclick="switchStoreTab('nameStyle')">Name Effects</button>
+                    <button type="button" class="store-tab-btn" data-slot="title" onclick="switchStoreTab('title')">Player Titles</button>
+                    <button type="button" class="store-tab-btn" data-slot="coinSkin" onclick="switchStoreTab('coinSkin')">Gold Rush 100 Coins</button>
+                    <button type="button" class="store-tab-btn" data-slot="fortTheme" onclick="switchStoreTab('fortTheme')">Canyon Wars Forts</button>
+                </div>
+
+                <div id="storeActionMsg" class="hidden" style="font-size:13px; font-weight:800; margin-bottom:16px; padding:11px 14px; border-radius:12px; background:rgba(15,23,42,0.85); border:1.5px solid rgba(251,191,36,0.5); text-align:center;"></div>
+
+                <div id="storeItemsGrid" class="store-grid"></div>
             </div>
-
-            <div class="store-tabs">
-                <button type="button" class="store-tab-btn active" data-slot="nameStyle" onclick="switchStoreTab('nameStyle')">Name Effects</button>
-                <button type="button" class="store-tab-btn" data-slot="emote" onclick="switchStoreTab('emote')">Emotes &amp; Taunts</button>
-                <button type="button" class="store-tab-btn" data-slot="title" onclick="switchStoreTab('title')">Player Titles</button>
-                <button type="button" class="store-tab-btn" data-slot="coinSkin" onclick="switchStoreTab('coinSkin')">Gold Rush 100 Coins</button>
-                <button type="button" class="store-tab-btn" data-slot="fortTheme" onclick="switchStoreTab('fortTheme')">Canyon Wars Forts</button>
-            </div>
-
-            <div id="storeActionMsg" class="hidden" style="font-size:12px; font-weight:700; margin-bottom:10px; padding:8px 10px; border-radius:8px; background:rgba(15,23,42,0.75); border:1px solid rgba(251,191,36,0.35);"></div>
-
-            <div id="storeItemsGrid" class="store-grid"></div>
         </div>
     </div>
 
@@ -2589,7 +2833,7 @@
             sock.send(JSON.stringify({ type: 'EMOTE', emoteId }));
         }
 
-        function showEmoteBubble(senderName, text, isMine, fxClass = '') {
+        function showEmoteBubble(senderName, text, isMine, fxClass = '', artUrl = '', artPos = '0% 0%', animClass = '') {
             const layer = document.getElementById('emoteBubbleOverlay');
             if (!layer) return;
             while (layer.children.length >= 2) layer.firstChild.remove();
@@ -2598,10 +2842,18 @@
             const who = document.createElement('div');
             who.className = 'emote-bubble-who mono';
             who.textContent = isMine ? `${senderName} (YOU)` : senderName;
+            el.appendChild(who);
+            if (artUrl) {
+                const art = document.createElement('div');
+                art.className = 'emote-bubble-art ' + (animClass || 'emote-anim-bounce');
+                art.style.backgroundImage = `url('${artUrl}')`;
+                art.style.backgroundPosition = artPos || '0% 0%';
+                el.appendChild(art);
+            }
             const txt = document.createElement('div');
             txt.className = 'emote-bubble-text';
             txt.textContent = text;
-            el.append(who, txt);
+            el.appendChild(txt);
             layer.appendChild(el);
             if (isMine) {
                 playSfx(660, 0.08, 'triangle', 0.11, 0);
@@ -3690,7 +3942,7 @@
         }
 
         const STORE_NAME_FX_CLASSES = ['name-fx-cyber', 'name-fx-gold', 'name-fx-violet', 'name-fx-mythic'];
-        let storeState = { items: [], isAccount: false, ownedStoreItems: [], equippedStore: {}, activeTab: 'nameStyle' };
+        let storeState = { items: [], isAccount: false, ownedStoreItems: [], equippedStore: {}, activeTab: 'emote' };
 
         function showStoreMsg(text, isError) {
             const el = document.getElementById('storeActionMsg');
@@ -3784,91 +4036,106 @@
             items.forEach(item => {
                 const isOwned = ownedSet.has(item.id);
                 const isEquipped = eq[item.slot] === item.id;
+                const rarity = item.rarity || (item.priceCents >= 399 ? 'MYTHIC' : (item.priceCents >= 299 ? 'LEGENDARY' : 'EPIC'));
 
                 const card = document.createElement('div');
                 card.className = 'store-card' + (isOwned ? ' owned' : '') + (isEquipped ? ' equipped' : '');
 
                 const top = document.createElement('div');
-                const headerRow = document.createElement('div');
-                headerRow.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:8px;';
-                const titleEl = document.createElement('div');
-                titleEl.style.cssText = 'font-size:13px; font-weight:800; color:#fffbeb;';
-                titleEl.textContent = item.name;
+                const metaRow = document.createElement('div');
+                metaRow.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;';
+                const rTag = document.createElement('span');
+                rTag.className = `store-rarity-tag store-rarity-${rarity} mono`;
+                rTag.textContent = rarity;
                 const priceEl = document.createElement('span');
                 priceEl.className = 'mono';
-                priceEl.style.cssText = 'font-size:11px; font-weight:800; color:' + (isOwned ? '#6ee7b7' : '#fde047') + ';';
+                priceEl.style.cssText = 'font-size:18px; font-weight:900; color:' + (isOwned ? '#34d399' : '#fde047') + ';';
                 priceEl.textContent = isEquipped ? 'EQUIPPED' : (isOwned ? 'OWNED' : item.priceDisplay);
-                headerRow.append(titleEl, priceEl);
+                metaRow.append(rTag, priceEl);
 
                 const preview = document.createElement('div');
                 preview.className = 'store-preview-box';
                 if (item.slot === 'nameStyle') {
                     const sp = document.createElement('span');
                     sp.className = 'mono ' + item.cssClass;
-                    sp.style.fontSize = '15px';
+                    sp.style.fontSize = '24px';
                     sp.textContent = previewUsername;
                     preview.appendChild(sp);
                 } else if (item.slot === 'emote') {
-                    const pill = document.createElement('span');
-                    pill.style.cssText = `padding:5px 12px; border-radius:12px; font-family:'Rye', Georgia, serif; font-size:13px; color:#fffbeb; border:2px solid ${item.previewColor || '#fde047'}; background:rgba(28,12,6,0.92); box-shadow:0 0 14px ${item.previewColor || '#fde047'};`;
-                    pill.textContent = item.emoteText || item.name;
-                    preview.appendChild(pill);
+                    if (item.artUrl) {
+                        const art = document.createElement('div');
+                        art.className = 'emote-art-stage ' + (item.animClass || 'emote-anim-bounce');
+                        art.style.backgroundImage = `url('${item.artUrl}')`;
+                        art.style.backgroundPosition = item.artPos || '0% 0%';
+                        art.style.borderColor = item.previewColor || '#fde047';
+                        preview.appendChild(art);
+                    }
+                    const badge = document.createElement('span');
+                    badge.style.cssText = `position:absolute; bottom:6px; padding:3px 10px; border-radius:999px; font-family:'Rye', Georgia, serif; font-size:12px; color:#fffbeb; background:rgba(15,6,2,0.92); border:1.5px solid ${item.previewColor || '#fde047'};`;
+                    badge.textContent = item.emoteText || item.name;
+                    preview.appendChild(badge);
                 } else if (item.slot === 'title') {
                     const pill = document.createElement('span');
                     pill.className = 'store-title-pill mono';
-                    pill.style.cssText = 'margin:0; font-size:11px; padding:4px 10px; color:' + (item.previewColor || '#fde047') + '; border-color:' + (item.previewColor || '#fde047') + ';';
+                    pill.style.cssText = 'margin:0; font-size:15px; padding:8px 16px; color:' + (item.previewColor || '#fde047') + '; border-color:' + (item.previewColor || '#fde047') + '; box-shadow:0 0 18px rgba(251,191,36,0.3);';
                     pill.textContent = item.titleText;
                     preview.appendChild(pill);
                 } else if (item.slot === 'coinSkin' && Array.isArray(item.coinColors)) {
                     const disc = document.createElement('div');
-                    disc.style.cssText = `width:34px; height:34px; border-radius:50%; background:radial-gradient(circle at 32% 32%, ${item.coinColors[0]}, ${item.coinColors[1]} 55%, ${item.coinColors[2]}); border:2.5px solid ${item.coinColors[3]}; box-shadow:0 0 12px ${item.coinColors[1]};`;
+                    disc.style.cssText = `width:78px; height:78px; border-radius:50%; background:radial-gradient(circle at 32% 32%, ${item.coinColors[0]}, ${item.coinColors[1]} 55%, ${item.coinColors[2]}); border:4px solid ${item.coinColors[3]}; box-shadow:0 0 26px ${item.coinColors[1]};`;
                     preview.appendChild(disc);
                 } else if (item.slot === 'fortTheme' && item.fortColors) {
                     const fort = document.createElement('div');
-                    fort.style.cssText = `width:44px; height:28px; border-radius:6px; background:${item.fortColors.body}; border:2.5px solid ${item.fortColors.trim}; position:relative; box-shadow:0 4px 10px rgba(0,0,0,0.5);`;
+                    fort.style.cssText = `width:92px; height:58px; border-radius:10px; background:${item.fortColors.body}; border:4px solid ${item.fortColors.trim}; position:relative; box-shadow:0 10px 24px rgba(0,0,0,0.65);`;
                     const flag = document.createElement('div');
-                    flag.style.cssText = `position:absolute; top:-10px; right:4px; width:12px; height:8px; background:${item.fortColors.flag}; clip-path:polygon(0 0, 100% 45%, 0 100%);`;
+                    flag.style.cssText = `position:absolute; top:-20px; right:8px; width:24px; height:16px; background:${item.fortColors.flag}; clip-path:polygon(0 0, 100% 45%, 0 100%);`;
                     fort.appendChild(flag);
                     preview.appendChild(fort);
                 }
 
+                const titleEl = document.createElement('div');
+                titleEl.style.cssText = 'font-size:17px; font-weight:900; color:#fffbeb; margin-top:12px; letter-spacing:0.3px;';
+                titleEl.textContent = item.name;
+
                 const desc = document.createElement('div');
-                desc.style.cssText = 'font-size:11px; color:#cbd5e1; line-height:1.4; margin-top:8px;';
+                desc.style.cssText = 'font-size:12px; color:#cbd5e1; line-height:1.45; margin-top:4px;';
                 desc.textContent = item.desc;
 
-                top.append(headerRow, preview, desc);
+                top.append(metaRow, preview, titleEl, desc);
 
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.style.cssText = 'width:100%; padding:8px 10px; font-size:11px;';
+                btn.style.cssText = 'width:100%; padding:12px 14px; font-size:13px; font-weight:900; letter-spacing:0.6px; border-radius:12px;';
                 if (item.slot === 'emote' && isOwned) {
                     btn.className = 'btn btn-ghost';
                     btn.disabled = true;
-                    btn.textContent = 'Unlocked in Matches';
+                    btn.style.color = '#34d399';
+                    btn.style.borderColor = 'rgba(52,211,153,0.6)';
+                    btn.textContent = 'UNLOCKED IN MATCHES';
                 } else if (isEquipped) {
                     btn.className = 'btn btn-ghost';
-                    btn.textContent = 'Unequip';
+                    btn.textContent = 'UNEQUIP';
                     btn.onclick = () => equipStoreCosmetic(item.slot, null);
                 } else if (isOwned) {
                     btn.className = 'btn btn-cyan';
-                    btn.textContent = 'Equip';
+                    btn.textContent = 'EQUIP NOW';
                     btn.onclick = () => equipStoreCosmetic(item.slot, item.id);
                 } else if (!storeState.isAccount) {
                     btn.className = 'btn btn-amber';
-                    btn.textContent = `Sign In to Buy (${item.priceDisplay})`;
+                    btn.textContent = `SIGN IN TO BUY • ${item.priceDisplay}`;
                     btn.onclick = () => { closeStoreModal(); openAuthModal('register'); };
                 } else if (item.checkoutUrl) {
                     btn.className = 'btn btn-amber';
-                    btn.textContent = `Buy (${item.priceDisplay})`;
+                    btn.textContent = `BUY NOW • ${item.priceDisplay}`;
                     btn.onclick = () => {
                         window.open(item.checkoutUrl, '_blank', 'noopener,noreferrer');
                         showStoreMsg('Polar.sh checkout opened in a new tab. Once paid, reopen Store or refresh to equip.', false);
                     };
                 } else {
-                    btn.className = 'btn btn-ghost';
-                    btn.textContent = `Buy (${item.priceDisplay}) — Setup Polar Link`;
+                    btn.className = 'btn btn-amber';
+                    btn.textContent = `BUY NOW • ${item.priceDisplay}`;
                     btn.onclick = () => {
-                        showStoreMsg(`Checkout link not yet configured on server (set POLAR_CHECKOUT_${item.id.toUpperCase()} on Render).`, true);
+                        showStoreMsg(`Polar.sh checkout link not connected yet for ${item.name} (add POLAR_CHECKOUT_${item.id.toUpperCase()} on Render).`, true);
                     };
                 }
 
@@ -4226,7 +4493,7 @@
                     return;
                 }
                 if (msg.type === 'EMOTE') {
-                    showEmoteBubble(msg.senderName || 'Outlaw', msg.text || '', msg.senderId === selfId, msg.fxClass || '');
+                    showEmoteBubble(msg.senderName || 'Outlaw', msg.text || '', msg.senderId === selfId, msg.fxClass || '', msg.artUrl || '', msg.artPos || '0% 0%', msg.animClass || '');
                     return;
                 }
 
@@ -7388,7 +7655,7 @@
                     }
                     renderClashUi(msg.snapshot);
                 } else if (msg.type === 'EMOTE') {
-                    showEmoteBubble(msg.senderName || 'Outlaw', msg.text || '', msg.senderId === clashSelfId, msg.fxClass || '');
+                    showEmoteBubble(msg.senderName || 'Outlaw', msg.text || '', msg.senderId === clashSelfId, msg.fxClass || '', msg.artUrl || '', msg.artPos || '0% 0%', msg.animClass || '');
                 } else if (msg.type === 'CLASH_GAME_OVER') {
                     renderClashUi(msg.snapshot, msg.winner, msg.reason, msg.eloChanges);
                     loadHomeProfile();
@@ -8328,7 +8595,7 @@
                     }
                     renderR100Ui(msg.snapshot);
                 } else if (msg.type === 'EMOTE') {
-                    showEmoteBubble(msg.senderName || 'Outlaw', msg.text || '', msg.senderId === r100SelfId, msg.fxClass || '');
+                    showEmoteBubble(msg.senderName || 'Outlaw', msg.text || '', msg.senderId === r100SelfId, msg.fxClass || '', msg.artUrl || '', msg.artPos || '0% 0%', msg.animClass || '');
                 } else if (msg.type === 'R100_GAME_OVER') {
                     renderR100Ui(msg.snapshot, msg.winner, msg.reason, msg.eloChanges);
                     loadHomeProfile();

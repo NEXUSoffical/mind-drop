@@ -30,6 +30,9 @@ function handleRoomEmote(participants, sender, rawEmoteId, sendFn) {
     const cleanId = String(rawEmoteId || '').trim().toLowerCase();
     let taunt = TAUNT_MAP.get(cleanId);
     let fxClass = '';
+    let artUrl = '';
+    let artPos = '';
+    let animClass = '';
 
     // Check premium Store Emotes (requires verified ownership on sender's BloxCloud account)
     if (!taunt) {
@@ -42,6 +45,9 @@ function handleRoomEmote(participants, sender, rawEmoteId, sendFn) {
             }
             taunt = { id: storeItem.id, text: storeItem.emoteText };
             fxClass = storeItem.fxClass || '';
+            artUrl = storeItem.artUrl || '';
+            artPos = storeItem.artPos || '0% 0%';
+            animClass = storeItem.animClass || '';
         }
     }
     if (!taunt) return false;
@@ -57,6 +63,9 @@ function handleRoomEmote(participants, sender, rawEmoteId, sendFn) {
         emoteId: taunt.id,
         text: taunt.text,
         fxClass,
+        artUrl,
+        artPos,
+        animClass,
     };
 
     for (const p of participants) {
