@@ -120,6 +120,47 @@
         .btn-rose { background: linear-gradient(90deg, #991b1b, #ea580c); border: 1px solid rgba(251,146,60,0.5); box-shadow: 0 6px 20px rgba(234,88,12,0.4); }
         .btn-amber { background: linear-gradient(135deg, #fde047 0%, #f59e0b 55%, #d97706 100%); border: 1.5px solid #fef08a; color: #1c0c06; font-weight: 900; box-shadow: 0 6px 20px rgba(245,158,11,0.45); }
         .btn-amber:hover { background: linear-gradient(135deg, #fef08a 0%, #fbbf24 55%, #ea580c 100%); box-shadow: 0 8px 26px rgba(253,224,71,0.65); }
+        .home-shop-banner {
+            width: 100%;
+            margin: 14px 0 16px;
+            padding: 16px 20px;
+            border-radius: 18px;
+            border: 2px solid #f59e0b;
+            background: linear-gradient(125deg, rgba(69, 26, 3, 0.96) 0%, rgba(28, 12, 6, 0.96) 55%, rgba(120, 53, 15, 0.92) 100%);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6), 0 0 26px rgba(245, 158, 11, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            cursor: pointer;
+            transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+        }
+        .home-shop-banner:hover {
+            transform: translateY(-2px);
+            border-color: #fef08a;
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72), 0 0 36px rgba(253, 224, 71, 0.45);
+        }
+        .home-shop-thumbs {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .home-shop-thumb {
+            width: 54px;
+            height: 54px;
+            border-radius: 12px;
+            background-size: 200% 200%;
+            background-repeat: no-repeat;
+            border: 2px solid #fde047;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
+        }
+        @media (max-width: 640px) {
+            .home-shop-banner { padding: 14px; gap: 12px; }
+            .home-shop-banner .home-shop-cta { width: 100%; text-align: center; }
+            .home-shop-thumb { width: 44px; height: 44px; }
+        }
         .btn-ghost { background: rgba(45, 22, 10, 0.72); border: 1px solid rgba(245,158,11,0.42); color: #fef3c7; }
         input {
             width: 100%; background: rgba(20, 9, 4, 0.85); border: 1.5px solid rgba(245, 158, 11, 0.5);
@@ -2040,7 +2081,7 @@
         </div>
 
         <div style="display:flex; align-items:center; gap:8px;">
-            <button id="headerStoreBtn" class="btn btn-amber" onclick="openStoreModal()" style="padding:7px 12px; font-size:11px; display:inline-flex; align-items:center;">Store</button>
+            <button id="headerStoreBtn" class="btn btn-amber" onclick="openStoreModal()" style="padding:9px 16px; font-size:12px; letter-spacing:0.6px; display:inline-flex; align-items:center;">ITEM SHOP</button>
             <button id="headerFriendsBtn" class="btn btn-ghost" onclick="openFriendsModal()" style="padding:7px 11px; font-size:11px; display:inline-flex; align-items:center;">Friends<span id="friendsNotifBadge" class="notif-badge hidden">0</span></button>
             <button id="headerAuthBtn" class="btn btn-ghost" onclick="openAuthModal('register')" style="padding:7px 12px; font-size:11px;">Sign In / Save ELO</button>
             <div id="headerUserBox" class="hidden" style="display:flex; align-items:center; gap:8px;">
@@ -2080,6 +2121,22 @@
                     <span>Play as guest anytime, or sign up to permanently save your Level, ELO &amp; leaderboard spot.</span>
                     <button class="btn btn-cyan" onclick="openAuthModal('register')" style="padding:6px 10px; font-size:11px; white-space:nowrap;">Save Progress</button>
                 </div>
+            </div>
+
+            <!-- Full-Width Bold Item Shop Spotlight Banner -->
+            <div class="home-shop-banner" onclick="openStoreModal()">
+                <div style="display:flex; align-items:center; gap:14px; flex:1; min-width:240px;">
+                    <div class="home-shop-thumbs">
+                        <div class="home-shop-thumb emote-anim-griddy" style="background-image:url('/store-emotes-1.jpg?v=1'); background-position:0% 0%; border-color:#f472b6;"></div>
+                        <div class="home-shop-thumb" style="background-image:url('/store-forts.jpg?v=1'); background-position:100% 100%; border-color:#f97316;"></div>
+                        <div class="home-shop-thumb" style="background-image:url('/store-forts.jpg?v=1'); background-position:0% 0%; border-color:#fde047;"></div>
+                    </div>
+                    <div>
+                        <div class="western-font" style="font-size:22px; color:#fde047; letter-spacing:0.8px; line-height:1.1;">MINDDROP ITEM SHOP</div>
+                        <div style="font-size:12px; color:#fef3c7; font-weight:700; margin-top:4px;">Unlock animated 3D Emotes (Hit The Griddy, 69, Touch Grass), 3D Canyon Forts, Coin Skins &amp; Glowing Names.</div>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-amber home-shop-cta" onclick="event.stopPropagation(); openStoreModal();" style="padding:14px 28px; font-size:14px; letter-spacing:0.8px; border-radius:14px; white-space:nowrap;">OPEN ITEM SHOP</button>
             </div>
 
             <!-- Category Filter Bar -->
