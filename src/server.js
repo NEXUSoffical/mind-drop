@@ -157,6 +157,7 @@ app.get('/api/store', (req, res) => {
     const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
     const user = authStore.verifyToken(token);
     const profile = user ? eloStore.getProfile(user.id, user.username, true) : null;
+    const polarApiReady = Boolean((process.env.POLAR_ACCESS_TOKEN || '').trim());
     const items = storeCatalog.STORE_ITEMS.map(item => ({
         ...item,
         checkoutUrl: user ? storeCatalog.getCheckoutUrlForItem(item.id, user) : null,
@@ -164,10 +165,19 @@ app.get('/api/store', (req, res) => {
     res.json({
         items,
         isAccount: Boolean(user),
+        polarApiReady,
         ownedStoreItems: profile ? (profile.ownedStoreItems || []) : [],
         equippedStore: profile ? (profile.equippedStore || {}) : {},
-        storeVisuals: profile ? profile.storeVisuals : storeCatalog.resolveStoreVisuals({}),
+        storeVisuals: profile ? profile.storeVisuals : storeCatalog.resolveStoreVisuals({}, []),
     });
+});
+
+app.post('/api/store/checkout', requireAccount, async (req, res) => {
+    const { itemId } = req.body || {};
+    const origin = process.env.RENDER_EXTERNAL_URL || `${req.protocol}://${req.get('host')}`;
+    const out = await storeCatalog.createPolarCheckoutSession(itemId, req.account, origin);
+    if (out.error) return res.status(503).json({ error: out.error });
+    res.json({ url: out.url });
 });
 
 app.post('/api/store/equip', requireAccount, (req, res) => {

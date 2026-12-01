@@ -316,19 +316,97 @@ function findItemByName(name) {
 }
 
 function getCheckoutUrlForItem(itemId, user) {
-    // Supports per-item env var POLAR_CHECKOUT_<ITEM_ID_UPPER> (e.g. POLAR_CHECKOUT_NAME_GOLD)
-    const envKey = `POLAR_CHECKOUT_${String(itemId || '').toUpperCase()}`;
-    const base = (process.env[envKey] || '').trim();
+    const item = getItemById(itemId);
+    if (!item) return null;
+    // Priority 1: per-item link POLAR_CHECKOUT_<ITEM_ID_UPPER> (e.g. POLAR_CHECKOUT_EMOTE_GRIDDY)
+    // Priority 2: price-tier link POLAR_CHECKOUT_<PRICE_CENTS> (e.g. POLAR_CHECKOUT_199, POLAR_CHECKOUT_299, POLAR_CHECKOUT_399, POLAR_CHECKOUT_499)
+    const perItemKey = `POLAR_CHECKOUT_${String(item.id).toUpperCase()}`;
+    const tierKey = `POLAR_CHECKOUT_${item.priceCents}`;
+    const base = (process.env[perItemKey] || process.env[tierKey] || '').trim();
     if (!base) return null;
     try {
         const u = new URL(base);
         if (user && user.id) u.searchParams.set('metadata[userId]', user.id);
         if (user && user.username) u.searchParams.set('metadata[username]', user.username);
-        u.searchParams.set('metadata[itemId]', itemId);
+        u.searchParams.set('metadata[itemId]', item.id);
         return u.toString();
     } catch {
         return base;
     }
+}
+
+let cachedPolarProducts = null;
+let cachedPolarProductsAt = 0;
+
+async function listPolarProducts(token) {
+    const now = Date.now();
+    if (cachedPolarProducts && now - cachedPolarProductsAt < 5 * 60 * 1000) {
+        return cachedPolarProducts;
+    }
+    const baseApi = (process.env.POLAR_API_BASE || 'https://api.polar.sh').replace(/\/$/, '');
+    const res = await fetch(`${baseApi}/v1/products?is_archived=false&limit=100`, {
+        headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    const list = Array.isArray(data.items) ? data.items : [];
+    cachedPolarProducts = list;
+    cachedPolarProductsAt = now;
+    return list;
+}
+
+async function createPolarCheckoutSession(itemId, user, originUrl) {
+    const item = getItemById(itemId);
+    if (!item) return { error: 'Unknown store item.' };
+
+    const directUrl = getCheckoutUrlForItem(item.id, user);
+    if (directUrl) return { url: directUrl };
+
+    const token = (process.env.POLAR_ACCESS_TOKEN || '').trim();
+    if (!token) {
+        return { error: `Polar.sh checkout is not wired yet. Add POLAR_ACCESS_TOKEN or POLAR_CHECKOUT_${item.priceCents} in Render.` };
+    }
+
+    const baseApi = (process.env.POLAR_API_BASE || 'https://api.polar.sh').replace(/\/$/, '');
+    // Optional direct Polar product ID override: POLAR_PRODUCT_<ITEM_ID> or POLAR_PRODUCT_<PRICE_CENTS>
+    let productId = (process.env[`POLAR_PRODUCT_${item.id.toUpperCase()}`] || process.env[`POLAR_PRODUCT_${item.priceCents}`] || '').trim();
+
+    if (!productId) {
+        const products = await listPolarProducts(token);
+        const byMeta = products.find(p => p.metadata && String(p.metadata.itemId || '').toLowerCase() === item.id);
+        const byName = products.find(p => String(p.name || '').toLowerCase().includes(item.name.toLowerCase()));
+        const byPrice = products.find(p => Array.isArray(p.prices) && p.prices.some(pr => pr.price_amount === item.priceCents && !pr.is_archived));
+        const match = byMeta || byName || byPrice;
+        if (match && match.id) productId = match.id;
+    }
+
+    if (!productId) {
+        return { error: `No ${item.priceDisplay} product found in your Polar.sh organization. Create a ${item.priceDisplay} product in Polar.sh (or set POLAR_CHECKOUT_${item.priceCents}).` };
+    }
+
+    const successBase = (originUrl || 'https://minddrop-combat.onrender.com').replace(/\/$/, '');
+    const res = await fetch(`${baseApi}/v1/checkouts/`, {
+        method: 'POST',
+        headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+        },
+        body: JSON.stringify({
+            products: [productId],
+            success_url: `${successBase}/?store_paid=${encodeURIComponent(item.id)}`,
+            metadata: {
+                userId: user.id,
+                username: user.username,
+                itemId: item.id,
+            },
+        }),
+    });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok || !out.url) {
+        return { error: out.detail || out.error || 'Polar.sh could not create checkout session.' };
+    }
+    return { url: out.url };
 }
 
 function resolveStoreVisuals(equippedStore, ownedStoreItems) {
@@ -399,6 +477,7 @@ module.exports = {
     getItemById,
     findItemByName,
     getCheckoutUrlForItem,
+    createPolarCheckoutSession,
     resolveStoreVisuals,
     verifyPolarWebhookSignature,
 };
