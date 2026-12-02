@@ -6,6 +6,7 @@ const http = require('http');
 const path = require('path');
 const express = require('express');
 const cors = require('cors');
+const multer = require('multer');
 const { WebSocketServer } = require('ws');
 const engine = require('./gameEngine');
 const passEngine = require('./passEngine');
@@ -17,7 +18,13 @@ const eloStore = require('./eloStore');
 const authStore = require('./authStore');
 const socialStore = require('./socialStore');
 const storeCatalog = require('./storeCatalog');
+const creatorStore = require('./creatorStore');
 const bloxCloud = require('./bloxCloudClient');
+
+const creatorUpload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 25 * 1024 * 1024, files: 2 },
+});
 
 engine.setExtraPlayerCountFn(() => passEngine.getHumanCount() + quickDrawEngine.getStats().players + bountyHuntEngine.getStats().players + clashEngine.getStats().players + rush100Engine.getStats().players);
 
@@ -42,6 +49,11 @@ app.get('/embed', (req, res) => {
 });
 
 app.use(express.static(path.join(__dirname, '../public')));
+app.use('/community-games', (req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Security-Policy', "frame-ancestors 'self'");
+    next();
+}, express.static(path.join(__dirname, '../data/community_bundles')));
 
 app.get('/api/health', (req, res) => {
     res.json({
@@ -247,6 +259,76 @@ app.post('/api/store/polar/webhook', (req, res) => {
     return res.json({ ok: true, unlocked: itemId, userId });
 });
 
+// MindDrop Creator Portal — Top-Level HTML5 / WebGL Game Publishing + SDK API
+app.get('/api/creator/games', (req, res) => {
+    const auth = String(req.headers.authorization || '');
+    const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+    const user = authStore.verifyToken(token);
+    res.json(creatorStore.listGames(user));
+});
+
+app.post('/api/creator/games', requireAccount, (req, res) => {
+    creatorUpload.fields([{ name: 'bundle', maxCount: 1 }, { name: 'cover', maxCount: 1 }])(req, res, (err) => {
+        if (err) {
+            return res.status(400).json({ error: err.message || 'Upload failed (max 25 MB .zip).' });
+        }
+        const files = req.files || {};
+        const zipFile = files.bundle && files.bundle[0] ? files.bundle[0] : null;
+        const coverFile = files.cover && files.cover[0] ? files.cover[0] : null;
+        const out = creatorStore.submitGame({
+            user: req.account,
+            title: req.body && req.body.title,
+            description: req.body && req.body.description,
+            category: req.body && req.body.category,
+            engine: req.body && req.body.engine,
+            externalUrl: req.body && req.body.externalUrl,
+            zipBuffer: zipFile ? zipFile.buffer : null,
+            coverBuffer: coverFile ? coverFile.buffer : null,
+            coverExt: coverFile ? path.extname(coverFile.originalname || '.jpg') : '.jpg',
+        });
+        if (out.error) return res.status(400).json({ error: out.error });
+        res.json(out);
+    });
+});
+
+app.post('/api/creator/games/:id/review', requireAccount, (req, res) => {
+    const decision = String((req.body && req.body.decision) || '').trim().toLowerCase();
+    const out = creatorStore.reviewGame(req.account, req.params.id, decision);
+    if (out.error) return res.status(403).json({ error: out.error });
+    res.json(out);
+});
+
+app.post('/api/creator/games/:id/play', (req, res) => {
+    const plays = creatorStore.recordPlay(req.params.id);
+    res.json({ ok: plays !== null, plays: plays || 0 });
+});
+
+app.post('/api/creator/games/:id/like', requireAccount, (req, res) => {
+    const out = creatorStore.toggleLike(req.account, req.params.id);
+    if (out.error) return res.status(400).json({ error: out.error });
+    res.json(out);
+});
+
+app.post('/api/creator/games/:id/score', requireAccount, (req, res) => {
+    const out = creatorStore.submitScore(req.account, req.params.id, req.body && req.body.score);
+    if (out.error) return res.status(400).json({ error: out.error });
+    res.json(out);
+});
+
+app.get('/api/creator/games/:id/leaderboard', (req, res) => {
+    res.json({ leaderboard: creatorStore.getLeaderboard(req.params.id) });
+});
+
+app.post('/api/creator/games/:id/save', requireAccount, (req, res) => {
+    const out = creatorStore.savePlayerData(req.account, req.params.id, req.body && req.body.key, req.body && req.body.value);
+    if (out.error) return res.status(400).json({ error: out.error });
+    res.json(out);
+});
+
+app.get('/api/creator/games/:id/save/:key', requireAccount, (req, res) => {
+    res.json(creatorStore.loadPlayerData(req.account, req.params.id, req.params.key));
+});
+
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server });
 
@@ -336,7 +418,7 @@ wss.on('connection', (ws, req) => {
     }
 });
 
-Promise.all([authStore.initCloud(), eloStore.initCloud(), socialStore.initCloud()])
+Promise.all([authStore.initCloud(), eloStore.initCloud(), socialStore.initCloud(), creatorStore.initCloud()])
     .catch(() => {})
     .finally(() => {
         server.listen(port, '0.0.0.0', () => {

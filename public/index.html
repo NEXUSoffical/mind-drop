@@ -2125,6 +2125,7 @@
 
         <div style="display:flex; align-items:center; gap:8px;">
             <button id="headerStoreBtn" class="btn btn-amber" onclick="openStoreModal()" style="padding:9px 16px; font-size:12px; letter-spacing:0.6px; display:inline-flex; align-items:center;">ITEM SHOP</button>
+            <button id="headerCreatorBtn" class="btn btn-cyan" onclick="openCreatorModal()" style="padding:9px 14px; font-size:12px; letter-spacing:0.4px; display:inline-flex; align-items:center;">Publish Game</button>
             <button id="headerFriendsBtn" class="btn btn-ghost" onclick="openFriendsModal()" style="padding:7px 11px; font-size:11px; display:inline-flex; align-items:center;">Friends<span id="friendsNotifBadge" class="notif-badge hidden">0</span></button>
             <button id="headerAuthBtn" class="btn btn-ghost" onclick="openAuthModal('register')" style="padding:7px 12px; font-size:11px;">Sign In / Save ELO</button>
             <div id="headerUserBox" class="hidden" style="display:flex; align-items:center; gap:8px;">
@@ -2194,6 +2195,7 @@
                 <button type="button" class="cat-pill" data-filter="strategy" onclick="filterGameCatalog('strategy')">Action &amp; Strategy</button>
                 <button type="button" class="cat-pill" data-filter="party" onclick="filterGameCatalog('party')">Search &amp; Party</button>
                 <button type="button" class="cat-pill" data-filter="trivia" onclick="filterGameCatalog('trivia')">Trivia &amp; Word</button>
+                <button type="button" class="cat-pill" data-filter="community" onclick="filterGameCatalog('community')">Community Games (<span id="communityGamesCount">0</span>)</button>
                 <span id="portalTotalPlaying" class="cat-pill mono" style="cursor:default; display:inline-flex; align-items:center; gap:6px;"><span id="portalTotalDot" class="live-dot"></span><span id="portalTotalText">0 Playing Now</span></span>
             </div>
 
@@ -2910,6 +2912,153 @@
         <div style="display:flex; gap:8px; margin-top:12px;">
             <button type="button" class="btn btn-rose" onclick="acceptGameInvite()" style="flex:1; padding:9px 12px; font-size:12px;">Accept &amp; Join</button>
             <button type="button" class="btn btn-ghost" onclick="dismissGameInvite()" style="padding:9px 12px; font-size:12px;">Decline</button>
+        </div>
+    </div>
+
+    <!-- Full-Screen MindDrop Creator Portal (Publish Top-Level WebGL / HTML5 Games) -->
+    <div id="creatorModal" class="modal-backdrop hidden" style="padding:0;" onclick="if (event.target === this) closeCreatorModal()">
+        <div class="modal-card store-fullscreen-shell">
+            <div class="store-hero-bar">
+                <div class="store-hero-inner">
+                    <div>
+                        <div class="western-font" style="font-size:28px; color:#38bdf8; letter-spacing:1px;">MINDDROP CREATOR PORTAL</div>
+                        <div style="font-size:12px; color:#fde68a; font-weight:700; margin-top:2px;">Publish top-level Three.js, Godot 4, Unity WebGL &amp; Phaser games with BloxCloud Auth, Saves &amp; Leaderboards.</div>
+                    </div>
+                    <button type="button" class="btn btn-rose" onclick="closeCreatorModal()" style="padding:10px 20px; font-size:13px; font-weight:900;">Back to Games</button>
+                </div>
+            </div>
+
+            <div class="store-body-wrap" style="max-width:960px;">
+                <div class="store-tabs" id="creatorTabs">
+                    <button type="button" class="store-tab-btn active" data-ctab="publish" onclick="switchCreatorTab('publish')">Publish WebGL / HTML5 Game</button>
+                    <button type="button" class="store-tab-btn" data-ctab="sdk" onclick="switchCreatorTab('sdk')">MindDrop SDK &amp; Docs</button>
+                    <button type="button" class="store-tab-btn" data-ctab="manage" onclick="switchCreatorTab('manage')">My Submissions <span id="adminPendingBadge" class="hidden" style="margin-left:6px; padding:2px 7px; border-radius:999px; background:#ef4444; color:#fff; font-size:10px;">0</span></button>
+                </div>
+
+                <div id="creatorMsg" class="hidden" style="font-size:13px; font-weight:800; margin-bottom:14px; padding:11px 14px; border-radius:12px; background:rgba(15,23,42,0.88); border:1.5px solid rgba(56,189,248,0.5); text-align:center;"></div>
+
+                <!-- Tab 1: Publish Form -->
+                <div id="creatorTabPublish" class="store-card" style="padding:22px;">
+                    <div id="creatorGuestNotice" class="hidden" style="text-align:center; padding:16px 8px;">
+                        <div style="font-size:14px; color:#fde68a; font-weight:800; margin-bottom:12px;">Sign in to publish your WebGL / HTML5 game to MindDrop.</div>
+                        <button type="button" class="btn btn-cyan" onclick="closeCreatorModal(); openAuthModal('register');">Sign In / Create Account</button>
+                    </div>
+                    <form id="creatorPublishForm" onsubmit="submitCreatorGame(event)" style="display:grid; gap:14px;">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
+                            <div>
+                                <label style="display:block; font-size:11px; font-weight:800; color:#fde047; margin-bottom:5px;">GAME TITLE *</label>
+                                <input id="cgTitle" type="text" maxlength="48" required placeholder="e.g. Frontier Drift 3D">
+                            </div>
+                            <div>
+                                <label style="display:block; font-size:11px; font-weight:800; color:#fde047; margin-bottom:5px;">ENGINE / STACK</label>
+                                <select id="cgEngine" style="width:100%; padding:12px 14px; border-radius:12px; background:rgba(20,9,4,0.85); border:1.5px solid rgba(245,158,11,0.5); color:#fffbeb; font-family:inherit; font-size:14px; font-weight:700;">
+                                    <option>Three.js / WebGL</option>
+                                    <option>Godot 4 HTML5</option>
+                                    <option>Unity WebGL</option>
+                                    <option>Phaser / PixiJS</option>
+                                    <option>HTML5 / Canvas</option>
+                                    <option>Other Web Engine</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="display:block; font-size:11px; font-weight:800; color:#fde047; margin-bottom:5px;">CATEGORY</label>
+                                <select id="cgCategory" style="width:100%; padding:12px 14px; border-radius:12px; background:rgba(20,9,4,0.85); border:1.5px solid rgba(245,158,11,0.5); color:#fffbeb; font-family:inherit; font-size:14px; font-weight:700;">
+                                    <option value="3d">3D / WebGL</option>
+                                    <option value="action">Action</option>
+                                    <option value="strategy">Strategy</option>
+                                    <option value="arcade">Arcade</option>
+                                    <option value="party">Party</option>
+                                    <option value="trivia">Trivia &amp; Word</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label style="display:block; font-size:11px; font-weight:800; color:#fde047; margin-bottom:5px;">DESCRIPTION *</label>
+                            <textarea id="cgDesc" rows="3" maxlength="260" required placeholder="Describe gameplay, controls, and what makes your game stand out..." style="width:100%; padding:12px 14px; border-radius:12px; background:rgba(20,9,4,0.85); border:1.5px solid rgba(245,158,11,0.5); color:#fffbeb; font-family:inherit; font-size:14px; resize:vertical;"></textarea>
+                        </div>
+
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px;">
+                            <div style="padding:12px; border-radius:12px; background:rgba(12,6,3,0.8); border:1px dashed rgba(56,189,248,0.45);">
+                                <label style="display:block; font-size:11px; font-weight:800; color:#38bdf8; margin-bottom:6px;">UPLOAD HTML5 / WEBGL .ZIP (MAX 25 MB)</label>
+                                <input id="cgZipFile" type="file" accept=".zip" style="padding:8px; font-size:12px;">
+                                <div style="font-size:10.5px; color:#94a3b8; margin-top:5px;">Include index.html + JS, WASM, GLB 3D models, textures &amp; audio.</div>
+                            </div>
+                            <div style="padding:12px; border-radius:12px; background:rgba(12,6,3,0.8); border:1px dashed rgba(251,191,36,0.45);">
+                                <label style="display:block; font-size:11px; font-weight:800; color:#fde047; margin-bottom:6px;">COVER POSTER IMAGE (JPG / PNG / WEBP)</label>
+                                <input id="cgCoverFile" type="file" accept="image/png,image/jpeg,image/webp" style="padding:8px; font-size:12px;">
+                                <div style="font-size:10.5px; color:#94a3b8; margin-top:5px;">Recommended 16:9 widescreen poster art (max 4 MB).</div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label style="display:block; font-size:11px; font-weight:800; color:#94a3b8; margin-bottom:5px;">OR EXTERNAL HTTPS WEBGL URL (OPTIONAL FOR LARGE BUILDS)</label>
+                            <input id="cgExternalUrl" type="url" placeholder="https://your-game.pages.dev/ (optional if uploading a .zip)">
+                        </div>
+
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+                            <span style="font-size:11px; color:#94a3b8;">All community submissions are quality-reviewed before appearing on the main catalog.</span>
+                            <button id="cgSubmitBtn" type="submit" class="btn btn-amber" style="padding:12px 26px; font-size:13px;">SUBMIT GAME FOR REVIEW</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Tab 2: Official SDK Docs -->
+                <div id="creatorTabSdk" class="store-card hidden" style="padding:22px; gap:12px;">
+                    <div style="font-size:17px; font-weight:900; color:#38bdf8;">MindDrop + BloxCloud Official Web Game SDK</div>
+                    <div style="font-size:13px; color:#cbd5e1; line-height:1.5;">
+                        Drop one script tag into your Three.js, Godot 4, Unity WebGL, or Phaser game to instantly unlock MindDrop player profiles, cloud saves, and per-game leaderboards — with zero backend setup.
+                    </div>
+                    <pre class="mono" style="background:#050a18; border:1px solid rgba(56,189,248,0.4); border-radius:12px; padding:14px; overflow-x:auto; font-size:12px; color:#e0f2fe; line-height:1.55;">&lt;script src="https://minddrop-combat.onrender.com/sdk/minddrop-sdk.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  (async () =&gt; {
+    // 1. Get logged-in MindDrop player (username, level, elo)
+    const player = await MindDropSDK.getPlayer();
+    console.log('Playing as:', player.username, 'LVL', player.level);
+
+    // 2. Submit a high score to your game's live leaderboard
+    await MindDropSDK.submitScore(14500);
+
+    // 3. Save &amp; load persistent player progress in BloxCloud
+    await MindDropSDK.saveData('loadout', { level: 4, skin: 'gold' });
+    const saved = await MindDropSDK.loadData('loadout');
+  })();
+&lt;/script&gt;</pre>
+                    <div style="font-size:12px; color:#fde68a; font-weight:700;">
+                        Supported WebGL features inside MindDrop's sandboxed player: Pointer Lock (FPS/3D mouse look), Gamepad API, WebGL2, WebGPU, WebAudio, and native Fullscreen.
+                    </div>
+                </div>
+
+                <!-- Tab 3: Submissions & Admin Review Queue -->
+                <div id="creatorTabManage" class="hidden" style="display:grid; gap:16px;">
+                    <div id="creatorAdminSection" class="hidden">
+                        <div style="font-size:13px; font-weight:900; letter-spacing:1px; color:#fb7185; margin-bottom:10px;">ADMIN QUALITY REVIEW QUEUE (PENDING APPROVAL)</div>
+                        <div id="creatorPendingList" style="display:grid; gap:10px;"></div>
+                    </div>
+                    <div>
+                        <div style="font-size:13px; font-weight:900; letter-spacing:1px; color:#fde047; margin-bottom:10px;">YOUR PUBLISHED &amp; SUBMITTED GAMES</div>
+                        <div id="creatorMyList" style="display:grid; gap:10px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Full-Screen Sandboxed WebGL Community Game Player -->
+    <div id="communityPlayerModal" class="modal-backdrop hidden" style="padding:0;">
+        <div style="width:100vw; height:100dvh; display:flex; flex-direction:column; background:#050812;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 16px; background:#120804; border-bottom:2px solid rgba(251,191,36,0.4); flex-wrap:wrap;">
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <span id="cpTitle" class="western-font" style="font-size:20px; color:#fde047;">GAME</span>
+                    <span id="cpMeta" class="elo-pill mono" style="margin:0; font-size:10px; color:#38bdf8; border-color:rgba(56,189,248,0.5);">WEBGL</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <button id="cpLikeBtn" type="button" class="btn btn-ghost" onclick="toggleActiveCommunityLike()" style="padding:7px 12px; font-size:11px;">Like (0)</button>
+                    <button type="button" class="btn btn-cyan" onclick="fullscreenCommunityFrame()" style="padding:7px 12px; font-size:11px;">Fullscreen</button>
+                    <button type="button" class="btn btn-rose" onclick="closeCommunityPlayer()" style="padding:7px 14px; font-size:11px;">Exit Game</button>
+                </div>
+            </div>
+            <iframe id="communityGameFrame" title="MindDrop Community Game" sandbox="allow-scripts allow-pointer-lock allow-fullscreen" allow="fullscreen; pointer-lock; gamepad" style="flex:1; width:100%; border:none; background:#000;"></iframe>
         </div>
     </div>
 
@@ -9190,6 +9339,340 @@
                 }
             }
         }
+
+        // -----------------------------------------------------------
+        // MINDDROP CREATOR PORTAL + SANDBOXED WEBGL PLAYER + SDK BRIDGE
+        // -----------------------------------------------------------
+        let creatorState = { isAdmin: false, approved: [], pending: [], mySubmissions: [] };
+        let activeCommunityGame = null;
+
+        function showCreatorMsg(text, isErr) {
+            const el = document.getElementById('creatorMsg');
+            if (!el) return;
+            if (!text) { el.classList.add('hidden'); return; }
+            el.textContent = text;
+            el.style.color = isErr ? '#fda4af' : '#6ee7b7';
+            el.classList.remove('hidden');
+        }
+
+        function openCreatorModal(tab = 'publish') {
+            document.getElementById('creatorModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            showCreatorMsg('', false);
+            switchCreatorTab(tab);
+            loadCommunityGames();
+        }
+
+        function closeCreatorModal() {
+            document.getElementById('creatorModal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function switchCreatorTab(tab) {
+            document.querySelectorAll('#creatorTabs .store-tab-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.ctab === tab);
+            });
+            document.getElementById('creatorTabPublish').classList.toggle('hidden', tab !== 'publish');
+            document.getElementById('creatorTabSdk').classList.toggle('hidden', tab !== 'sdk');
+            document.getElementById('creatorTabManage').classList.toggle('hidden', tab !== 'manage');
+            const isAuthed = Boolean(getAuthToken());
+            document.getElementById('creatorGuestNotice').classList.toggle('hidden', isAuthed);
+            document.getElementById('creatorPublishForm').classList.toggle('hidden', !isAuthed);
+        }
+
+        async function loadCommunityGames() {
+            try {
+                const token = getAuthToken();
+                const headers = token ? { Authorization: `Bearer ${token}` } : {};
+                const res = await fetch('/api/creator/games', { headers });
+                if (!res.ok) return;
+                creatorState = await res.json();
+
+                const cntEl = document.getElementById('communityGamesCount');
+                if (cntEl) cntEl.textContent = String((creatorState.approved || []).length);
+
+                const badge = document.getElementById('adminPendingBadge');
+                if (badge) {
+                    const pCount = (creatorState.pending || []).length;
+                    badge.textContent = String(pCount);
+                    badge.classList.toggle('hidden', !creatorState.isAdmin || pCount === 0);
+                }
+
+                renderCommunityTilesInPortal();
+                renderCreatorManageTab();
+            } catch {}
+        }
+
+        function renderCommunityTilesInPortal() {
+            const grid = document.querySelector('.portal-grid');
+            if (!grid) return;
+            grid.querySelectorAll('.game-tile[data-community-id]').forEach(el => el.remove());
+
+            (creatorState.approved || []).forEach(g => {
+                const tile = document.createElement('div');
+                tile.className = 'game-tile';
+                tile.dataset.cat = 'community';
+                tile.dataset.communityId = g.id;
+                tile.onclick = () => openCommunityGame(g);
+
+                const artWrap = document.createElement('div');
+                artWrap.className = 'game-tile-art-wrap';
+                const img = document.createElement('img');
+                img.className = 'game-tile-art';
+                img.src = g.coverUrl || '/canyon-wars-poster.jpg?v=1';
+                img.alt = g.title;
+                const pill = document.createElement('span');
+                pill.className = 'live-count-pill mono';
+                pill.textContent = `${g.plays || 0} Plays • ${g.likes || 0} Likes`;
+                artWrap.append(img, pill);
+
+                const body = document.createElement('div');
+                body.className = 'game-tile-body';
+                const tag = document.createElement('span');
+                tag.className = 'game-tile-tag';
+                tag.textContent = `COMMUNITY • ${g.engine.toUpperCase()} • BY ${g.creatorName.toUpperCase()}`;
+                const title = document.createElement('div');
+                title.className = 'game-tile-title';
+                title.textContent = g.title;
+                const desc = document.createElement('div');
+                desc.className = 'game-tile-desc';
+                desc.textContent = g.description;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'btn btn-cyan';
+                btn.style.cssText = 'margin-top:6px; width:100%;';
+                btn.textContent = `Play ${g.title}`;
+                body.append(tag, title, desc, btn);
+
+                tile.append(artWrap, body);
+                grid.appendChild(tile);
+            });
+            applyGameCatalogFilter();
+        }
+
+        function renderCreatorManageTab() {
+            const adminSec = document.getElementById('creatorAdminSection');
+            const pendList = document.getElementById('creatorPendingList');
+            const myList = document.getElementById('creatorMyList');
+            if (!pendList || !myList) return;
+
+            adminSec.classList.toggle('hidden', !creatorState.isAdmin);
+            pendList.innerHTML = '';
+            if (creatorState.isAdmin) {
+                const pending = creatorState.pending || [];
+                if (!pending.length) {
+                    pendList.innerHTML = '<div style="font-size:12px; color:#94a3b8;">No pending community games right now.</div>';
+                } else {
+                    pending.forEach(g => {
+                        const row = document.createElement('div');
+                        row.className = 'store-card';
+                        row.style.cssText = 'flex-direction:row; align-items:center; justify-content:space-between; flex-wrap:wrap; padding:14px;';
+                        const info = document.createElement('div');
+                        info.innerHTML = `<div style="font-size:15px; font-weight:900; color:#fffbeb;"></div><div style="font-size:11px; color:#fde68a; margin-top:2px;"></div>`;
+                        info.children[0].textContent = `${g.title} (${g.engine})`;
+                        info.children[1].textContent = `By ${g.creatorName} • ${g.description}`;
+                        const acts = document.createElement('div');
+                        acts.style.cssText = 'display:flex; gap:8px; flex-wrap:wrap;';
+                        const bPlay = document.createElement('button'); bPlay.className = 'btn btn-cyan'; bPlay.style.padding = '7px 12px'; bPlay.style.fontSize = '11px'; bPlay.textContent = 'Playtest'; bPlay.onclick = () => openCommunityGame(g);
+                        const bApp = document.createElement('button'); bApp.className = 'btn btn-amber'; bApp.style.padding = '7px 12px'; bApp.style.fontSize = '11px'; bApp.textContent = 'Approve Live'; bApp.onclick = () => reviewCreatorGame(g.id, 'approve');
+                        const bRej = document.createElement('button'); bRej.className = 'btn btn-rose'; bRej.style.padding = '7px 12px'; bRej.style.fontSize = '11px'; bRej.textContent = 'Reject'; bRej.onclick = () => reviewCreatorGame(g.id, 'reject');
+                        acts.append(bPlay, bApp, bRej);
+                        row.append(info, acts);
+                        pendList.appendChild(row);
+                    });
+                }
+            }
+
+            myList.innerHTML = '';
+            const mine = creatorState.mySubmissions || [];
+            if (!mine.length) {
+                myList.innerHTML = '<div style="font-size:12px; color:#94a3b8;">You have not submitted any games yet. Upload an HTML5 / WebGL .zip in the Publish tab!</div>';
+            } else {
+                mine.forEach(g => {
+                    const row = document.createElement('div');
+                    row.className = 'store-card';
+                    row.style.cssText = 'flex-direction:row; align-items:center; justify-content:space-between; flex-wrap:wrap; padding:14px;';
+                    const info = document.createElement('div');
+                    const statusColor = g.status === 'approved' ? '#34d399' : (g.status === 'rejected' ? '#fb7185' : '#fde047');
+                    const h = document.createElement('div');
+                    h.style.cssText = 'font-size:15px; font-weight:900; color:#fffbeb;';
+                    h.textContent = g.title;
+                    const sub = document.createElement('div');
+                    sub.className = 'mono';
+                    sub.style.cssText = `font-size:11px; color:${statusColor}; margin-top:3px; font-weight:800;`;
+                    sub.textContent = `${g.status.toUpperCase()} • ${g.engine} • ${g.plays || 0} Plays • ${g.likes || 0} Likes`;
+                    info.append(h, sub);
+                    const acts = document.createElement('div');
+                    acts.style.cssText = 'display:flex; gap:8px;';
+                    const bPlay = document.createElement('button'); bPlay.className = 'btn btn-cyan'; bPlay.style.padding = '7px 12px'; bPlay.style.fontSize = '11px'; bPlay.textContent = 'Play'; bPlay.onclick = () => openCommunityGame(g);
+                    acts.appendChild(bPlay);
+                    if (creatorState.isAdmin) {
+                        const bDel = document.createElement('button'); bDel.className = 'btn btn-rose'; bDel.style.padding = '7px 12px'; bDel.style.fontSize = '11px'; bDel.textContent = 'Delete'; bDel.onclick = () => reviewCreatorGame(g.id, 'delete');
+                        acts.appendChild(bDel);
+                    }
+                    row.append(info, acts);
+                    myList.appendChild(row);
+                });
+            }
+        }
+
+        async function submitCreatorGame(e) {
+            e.preventDefault();
+            const token = getAuthToken();
+            if (!token) { closeCreatorModal(); openAuthModal('register'); return; }
+            const btn = document.getElementById('cgSubmitBtn');
+            btn.disabled = true;
+            btn.textContent = 'UPLOADING...';
+            showCreatorMsg('', false);
+            try {
+                const fd = new FormData();
+                fd.append('title', document.getElementById('cgTitle').value.trim());
+                fd.append('engine', document.getElementById('cgEngine').value);
+                fd.append('category', document.getElementById('cgCategory').value);
+                fd.append('description', document.getElementById('cgDesc').value.trim());
+                fd.append('externalUrl', document.getElementById('cgExternalUrl').value.trim());
+                const zf = document.getElementById('cgZipFile').files[0];
+                const cf = document.getElementById('cgCoverFile').files[0];
+                if (zf) fd.append('bundle', zf);
+                if (cf) fd.append('cover', cf);
+
+                const res = await fetch('/api/creator/games', {
+                    method: 'POST',
+                    headers: { Authorization: `Bearer ${token}` },
+                    body: fd,
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    showCreatorMsg(data.error || 'Could not publish game.', true);
+                    return;
+                }
+                document.getElementById('creatorPublishForm').reset();
+                const isLive = data.game && data.game.status === 'approved';
+                showCreatorMsg(isLive ? 'Game published LIVE to the MindDrop catalog!' : 'Game submitted for quality review!', false);
+                await loadCommunityGames();
+                switchCreatorTab('manage');
+            } catch {
+                showCreatorMsg('Network error uploading game bundle.', true);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'SUBMIT GAME FOR REVIEW';
+            }
+        }
+
+        async function reviewCreatorGame(gameId, decision) {
+            const token = getAuthToken();
+            if (!token) return;
+            const res = await fetch(`/api/creator/games/${encodeURIComponent(gameId)}/review`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                body: JSON.stringify({ decision }),
+            });
+            if (res.ok) {
+                showCreatorMsg(`Game ${decision}d.`, false);
+                loadCommunityGames();
+            }
+        }
+
+        function openCommunityGame(game) {
+            activeCommunityGame = game;
+            document.getElementById('cpTitle').textContent = game.title;
+            document.getElementById('cpMeta').textContent = `${game.engine} • BY ${game.creatorName}`;
+            const likeBtn = document.getElementById('cpLikeBtn');
+            if (likeBtn) likeBtn.textContent = `${game.likedByMe ? 'Liked' : 'Like'} (${game.likes || 0})`;
+            const frame = document.getElementById('communityGameFrame');
+            frame.src = game.playUrl;
+            document.getElementById('communityPlayerModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            fetch(`/api/creator/games/${encodeURIComponent(game.id)}/play`, { method: 'POST' }).catch(() => {});
+        }
+
+        function closeCommunityPlayer() {
+            const frame = document.getElementById('communityGameFrame');
+            if (frame) frame.src = 'about:blank';
+            activeCommunityGame = null;
+            document.getElementById('communityPlayerModal').classList.add('hidden');
+            if (document.getElementById('creatorModal').classList.contains('hidden')) {
+                document.body.style.overflow = '';
+            }
+            loadCommunityGames();
+        }
+
+        function fullscreenCommunityFrame() {
+            const frame = document.getElementById('communityGameFrame');
+            if (frame && frame.requestFullscreen) frame.requestFullscreen().catch(() => {});
+        }
+
+        async function toggleActiveCommunityLike() {
+            if (!activeCommunityGame) return;
+            const token = getAuthToken();
+            if (!token) { closeCommunityPlayer(); openAuthModal('register'); return; }
+            const res = await fetch(`/api/creator/games/${encodeURIComponent(activeCommunityGame.id)}/like`, {
+                method: 'POST',
+                headers: { Authorization: `Bearer ${token}` },
+            });
+            if (res.ok) {
+                const data = await res.json();
+                activeCommunityGame.likes = data.likes;
+                activeCommunityGame.likedByMe = data.likedByMe;
+                document.getElementById('cpLikeBtn').textContent = `${data.likedByMe ? 'Liked' : 'Like'} (${data.likes})`;
+            }
+        }
+
+        // Secure postMessage bridge for window.MindDropSDK inside sandboxed community games
+        window.addEventListener('message', async (ev) => {
+            const msg = ev && ev.data;
+            if (!msg || !msg.__minddropSdk || !activeCommunityGame) return;
+            const frame = document.getElementById('communityGameFrame');
+            if (!frame || ev.source !== frame.contentWindow) return;
+            const reply = (result, error) => {
+                try { frame.contentWindow.postMessage({ __minddropSdkReply: true, id: msg.id, result, error }, '*'); } catch {}
+            };
+            const token = getAuthToken();
+            try {
+                if (msg.action === 'INIT') {
+                    const lvl = Number((document.getElementById('homeLevelBadge') || {}).textContent) || 1;
+                    reply({
+                        gameId: activeCommunityGame.id,
+                        player: {
+                            id: authUser ? authUser.id : getProfileId(),
+                            username: authUser ? authUser.username : 'Guest',
+                            level: lvl,
+                            isAccount: Boolean(authUser),
+                        },
+                    });
+                } else if (msg.action === 'SUBMIT_SCORE') {
+                    if (!token) return reply(null, 'Sign in to submit high scores.');
+                    const r = await fetch(`/api/creator/games/${encodeURIComponent(activeCommunityGame.id)}/score`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                        body: JSON.stringify({ score: msg.payload && msg.payload.score }),
+                    });
+                    reply(await r.json());
+                } else if (msg.action === 'GET_LEADERBOARD') {
+                    const r = await fetch(`/api/creator/games/${encodeURIComponent(activeCommunityGame.id)}/leaderboard`);
+                    reply(await r.json());
+                } else if (msg.action === 'SAVE_DATA') {
+                    if (!token) return reply(null, 'Sign in to save game data.');
+                    const r = await fetch(`/api/creator/games/${encodeURIComponent(activeCommunityGame.id)}/save`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                        body: JSON.stringify(msg.payload || {}),
+                    });
+                    reply(await r.json());
+                } else if (msg.action === 'LOAD_DATA') {
+                    if (!token) return reply({ value: null });
+                    const key = encodeURIComponent((msg.payload && msg.payload.key) || '');
+                    const r = await fetch(`/api/creator/games/${encodeURIComponent(activeCommunityGame.id)}/save/${key}`, {
+                        headers: { Authorization: `Bearer ${token}` },
+                    });
+                    reply(await r.json());
+                }
+            } catch (err) {
+                reply(null, err && err.message ? err.message : 'SDK error');
+            }
+        });
+
+        loadCommunityGames();
 
         // Auto-refresh & confirm unlock when returning from Polar.sh checkout (?store_paid=...)
         (function checkStorePaidReturn() {
