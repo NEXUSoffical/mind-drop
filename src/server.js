@@ -86,6 +86,62 @@ app.get('/api/rush100/powerups', (req, res) => {
     res.json({ powerups: rush100Engine.getPowerups() });
 });
 
+// =========================================================
+// GHOST HUNTER GO — BLOXCLOUD CLOUD DATASTORE API
+// =========================================================
+const GHG_ALLOWED_COLS = new Set(['accounts', 'gyms', 'active_matches', 'tradeFeed']);
+const ghgMemStore = new Map();
+
+function ghgMemCol(col) {
+    if (!ghgMemStore.has(col)) ghgMemStore.set(col, new Map());
+    return ghgMemStore.get(col);
+}
+
+app.get('/api/ghg/db/:col/:id', async (req, res) => {
+    const col = String(req.params.col || '');
+    const id = String(req.params.id || '').slice(0, 120);
+    if (!GHG_ALLOWED_COLS.has(col) || !id) return res.status(400).json({ error: 'Invalid collection/id' });
+    const storeName = `ghg_${col}`;
+    let data = await bloxCloud.getJson(storeName, id);
+    if (!data) data = ghgMemCol(col).get(id) || null;
+    if (!data) return res.json({ exists: false, data: null });
+    ghgMemCol(col).set(id, data);
+    res.json({ exists: true, data });
+});
+
+app.put('/api/ghg/db/:col/:id', async (req, res) => {
+    const col = String(req.params.col || '');
+    const id = String(req.params.id || '').slice(0, 120);
+    if (!GHG_ALLOWED_COLS.has(col) || !id) return res.status(400).json({ error: 'Invalid collection/id' });
+    const body = req.body || {};
+    const merge = Boolean(body.merge);
+    const incoming = (body.data && typeof body.data === 'object') ? body.data : {};
+    const storeName = `ghg_${col}`;
+    let existing = merge ? ((await bloxCloud.getJson(storeName, id)) || ghgMemCol(col).get(id) || {}) : {};
+    const next = { ...existing, ...incoming, _id: id, updatedAt: Date.now() };
+    ghgMemCol(col).set(id, next);
+    await bloxCloud.setJson(storeName, id, next);
+    res.json({ ok: true, id, data: next });
+});
+
+app.get('/api/ghg/db/:col', async (req, res) => {
+    const col = String(req.params.col || '');
+    if (!GHG_ALLOWED_COLS.has(col)) return res.status(400).json({ error: 'Invalid collection' });
+    const docs = Array.from(ghgMemCol(col).entries()).map(([id, data]) => ({ id, data }));
+    res.json({ docs });
+});
+
+app.post('/api/ghg/db/:col', async (req, res) => {
+    const col = String(req.params.col || '');
+    if (!GHG_ALLOWED_COLS.has(col)) return res.status(400).json({ error: 'Invalid collection' });
+    const id = `doc_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    const incoming = (req.body && typeof req.body === 'object') ? req.body : {};
+    const next = { ...incoming, _id: id, createdAt: Date.now() };
+    ghgMemCol(col).set(id, next);
+    await bloxCloud.setJson(`ghg_${col}`, id, next);
+    res.json({ ok: true, id, data: next });
+});
+
 app.post('/api/auth/register', (req, res) => {
     const { username, password, guestPid } = req.body || {};
     const out = authStore.register(username, password);

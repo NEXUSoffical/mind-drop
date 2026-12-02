@@ -2205,6 +2205,19 @@
                 <button type="button" class="btn btn-amber" onclick="clearGameSearch(); filterGameCatalog('all');" style="margin-top:10px; padding:8px 16px; font-size:12px;">Show All Games</button>
             </div>
             <div class="portal-grid">
+                <div class="game-tile" data-cat="strategy" onclick="openGhostHunterGo()">
+                    <div class="game-tile-art-wrap">
+                        <img class="game-tile-art" src="/ghost-hunter-go-poster.jpg?v=1" alt="Ghost Hunter Go GPS Monster RPG">
+                        <span class="live-count-pill mono" style="border-color:rgba(192,132,252,0.7); color:#e9d5ff;"><span class="live-dot" style="background:#c084fc;"></span>GPS RPG</span>
+                    </div>
+                    <div class="game-tile-body">
+                        <span class="game-tile-tag">FLAGSHIP • REAL-WORLD GPS RPG</span>
+                        <div class="game-tile-title">Ghost Hunter Go</div>
+                        <div class="game-tile-desc">Hunt 50 mythological cryptids on your real streets. Wield 34 weapons, throw tiered Soul Traps, unlock Hero Skins, and build your companion squad.</div>
+                        <button type="button" class="btn btn-rose" style="margin-top:6px; width:100%;">Play Ghost Hunter Go</button>
+                    </div>
+                </div>
+
                 <div class="game-tile" data-cat="strategy" onclick="openGameLobby('rush100')">
                     <div class="game-tile-art-wrap">
                         <img class="game-tile-art" src="/gold-rush-100-poster.jpg?v=1" alt="Gold Rush 100 Power-Up Connect-4">
@@ -3059,6 +3072,23 @@
                 </div>
             </div>
             <iframe id="communityGameFrame" title="MindDrop Community Game" sandbox="allow-scripts allow-pointer-lock allow-fullscreen" allow="fullscreen; pointer-lock; gamepad; geolocation" style="flex:1; width:100%; border:none; background:#000;"></iframe>
+        </div>
+    </div>
+
+    <!-- Full-Screen First-Party Flagship Player: Ghost Hunter Go (Geolocation + Polar.sh Sync) -->
+    <div id="ghgPlayerModal" class="modal-backdrop hidden" style="padding:0;">
+        <div style="width:100vw; height:100dvh; display:flex; flex-direction:column; background:#05020b;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 14px; background:#12081c; border-bottom:2px solid rgba(192,132,252,0.45); flex-wrap:wrap;">
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <span class="western-font" style="font-size:19px; color:#fde047;">GHOST HUNTER GO</span>
+                    <span class="elo-pill mono" style="margin:0; font-size:10px; color:#c084fc; border-color:rgba(192,132,252,0.5);">BLOXCLOUD • GPS RPG</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <button type="button" class="btn btn-cyan" onclick="syncGhostHunterCosmetics()" style="padding:6px 12px; font-size:11px;">Sync Purchases</button>
+                    <button type="button" class="btn btn-rose" onclick="closeGhostHunterGo()" style="padding:6px 14px; font-size:11px;">Exit to Portal</button>
+                </div>
+            </div>
+            <iframe id="ghgGameFrame" title="Ghost Hunter Go" allow="geolocation; fullscreen; autoplay" style="flex:1; width:100%; border:none; background:#000;"></iframe>
         </div>
     </div>
 
@@ -9617,6 +9647,81 @@
                 document.getElementById('cpLikeBtn').textContent = `${data.likedByMe ? 'Liked' : 'Like'} (${data.likes})`;
             }
         }
+
+        // First-Party Flagship Player: Ghost Hunter Go (SSO + Polar.sh Cosmetics Sync)
+        async function syncGhostHunterCosmetics() {
+            const frame = document.getElementById('ghgGameFrame');
+            if (!frame || !frame.contentWindow) return;
+            await loadStoreCatalog();
+            const owned = (storeState.items || []).filter(i => i.owned).map(i => i.id);
+            try {
+                frame.contentWindow.postMessage({
+                    type: 'MINDDROP_SYNC_PROFILE',
+                    username: authUser ? authUser.username : '',
+                    ownedCosmetics: owned,
+                }, '*');
+            } catch {}
+        }
+
+        function openGhostHunterGo() {
+            const modal = document.getElementById('ghgPlayerModal');
+            const frame = document.getElementById('ghgGameFrame');
+            if (!modal || !frame) return;
+            frame.onload = () => {
+                setTimeout(syncGhostHunterCosmetics, 600);
+            };
+            frame.src = '/games/ghost-hunter-go/index.html?v=1';
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeGhostHunterGo() {
+            const modal = document.getElementById('ghgPlayerModal');
+            const frame = document.getElementById('ghgGameFrame');
+            if (frame) frame.src = 'about:blank';
+            if (modal) modal.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        // Handle Ghost Hunter Go SDK SSO + Polar.sh Cosmetic Checkout messages
+        window.addEventListener('message', async (ev) => {
+            const msg = ev && ev.data;
+            const ghgFrame = document.getElementById('ghgGameFrame');
+            if (!msg || !ghgFrame || ev.source !== ghgFrame.contentWindow) return;
+
+            if (msg.__minddropSdk && msg.action === 'INIT') {
+                const lvl = Number((document.getElementById('homeLevelBadge') || {}).textContent) || 1;
+                try {
+                    ghgFrame.contentWindow.postMessage({
+                        __minddropSdkReply: true,
+                        id: msg.id,
+                        result: {
+                            gameId: 'ghost-hunter-go',
+                            player: {
+                                id: authUser ? authUser.id : getProfileId(),
+                                username: authUser ? authUser.username : 'Guest',
+                                level: lvl,
+                                isAccount: Boolean(authUser),
+                            },
+                        },
+                    }, '*');
+                } catch {}
+                setTimeout(syncGhostHunterCosmetics, 400);
+                return;
+            }
+
+            if (msg.type === 'MINDDROP_BUY_COSMETIC' && msg.itemId) {
+                await loadStoreCatalog();
+                const item = (storeState.items || []).find(i => i.id === msg.itemId);
+                if (!item) return;
+                if (!storeState.isAccount) {
+                    closeGhostHunterGo();
+                    openAuthModal('register');
+                    return;
+                }
+                startStoreCheckout(item, null);
+            }
+        });
 
         // Secure postMessage bridge for window.MindDropSDK inside sandboxed community games
         window.addEventListener('message', async (ev) => {

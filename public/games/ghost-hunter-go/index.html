@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- STRICT MOBILE VIEWPORT LOCK -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#000000">
+    <title>GHOST HUNTER GO</title>
+    
+    <!-- OpenStreetMap Leaflet Engine -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Official MindDrop + BloxCloud SDK (auto-links MindDrop player profile when embedded) -->
+    <script src="/sdk/minddrop-sdk.js" defer></script>
+
+    <!-- Powered by BloxCloud Cloud DataStore (replaces Firebase) -->
+
+    <style>
+        /* STRICT MOBILE TOUCH LOCKS */
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+        body, html { width: 100vw; height: 100vh; overflow: hidden; font-family: 'Arial', sans-serif; background: #000; overscroll-behavior: none; -webkit-overflow-scrolling: touch; }
+        
+        #map { width: 100vw; height: 100vh; position: absolute; top: 0; left: 0; z-index: 1; }
+
+        /* ===== AAA DARK-FANTASY HUD & UI THEME ===== */
+        .hud {
+            position: absolute; top: 14px; left: 14px; z-index: 1000;
+            background: linear-gradient(155deg, rgba(16, 10, 32, 0.92), rgba(7, 4, 15, 0.94));
+            border: 1.5px solid rgba(255, 0, 85, 0.55);
+            border-radius: 16px; padding: 12px 15px; color: #f8fafc;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72), 0 0 18px rgba(255, 0, 85, 0.22);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            font-family: monospace; min-width: 205px; max-width: 245px;
+        }
+        .hud h1 {
+            font-size: 0.95rem; font-weight: 900; letter-spacing: 1px;
+            color: #ff2e7a; text-shadow: 0 0 10px rgba(255, 0, 85, 0.5);
+            margin-bottom: 6px;
+        }
+        .hud p { font-size: 0.74rem; margin: 3px 0; color: #cbd5e1; display: flex; justify-content: space-between; gap: 8px; }
+        .hud b { color: #94a3b8; font-weight: 800; }
+
+        .hud-buttons {
+            position: absolute; bottom: 18px; right: 18px; z-index: 1000;
+            display: flex; gap: 8px; flex-direction: column; align-items: flex-end;
+        }
+
+        .btn-hud {
+            background: rgba(15, 10, 30, 0.9); color: #f8fafc;
+            border: 1.5px solid rgba(148, 163, 184, 0.4);
+            padding: 9px 15px; font-size: 0.78rem; font-weight: 900; letter-spacing: 0.7px;
+            border-radius: 12px; cursor: pointer;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            font-family: monospace; transition: transform 0.14s ease, box-shadow 0.16s ease, filter 0.14s ease;
+        }
+        .btn-hud:hover { transform: translateY(-2px); filter: brightness(1.12); }
+        .btn-hud:active { transform: scale(0.96); }
+
+        .btn-hud-gold {
+            background: linear-gradient(135deg, #f59e0b, #fde047); color: #090612;
+            border: 1.5px solid #fef08a; box-shadow: 0 8px 24px rgba(250, 204, 21, 0.35);
+        }
+        .btn-hud-shop {
+            background: linear-gradient(135deg, #0284c7, #38bdf8); color: #04101c;
+            border: 1.5px solid #7dd3fc; box-shadow: 0 8px 24px rgba(56, 189, 248, 0.35);
+        }
+        .btn-hud-menu {
+            background: linear-gradient(135deg, #e11d48, #9333ea); color: #ffffff;
+            border: 1.5px solid rgba(255, 255, 255, 0.35);
+            font-size: 0.9rem; padding: 11px 22px;
+            box-shadow: 0 10px 28px rgba(225, 29, 72, 0.45);
+        }
+        .btn-hud-glass {
+            background: rgba(14, 10, 28, 0.88); color: #e2e8f0;
+            border: 1.5px solid rgba(168, 85, 247, 0.45);
+        }
+
+        /* --- QTE TIMING STRIKE MINIGAME STYLES --- */
+        @keyframes qteSlide {
+            0% { left: 0%; }
+            50% { left: 90%; }
+            100% { left: 0%; }
+        }
+        .qte-marker {
+            position: absolute; top: 0; width: 6px; height: 100%; background: #fff;
+            box-shadow: 0 0 10px #00ffff; animation: qteSlide 1.1s infinite ease-in-out;
+        }
+        .qte-target-zone {
+            position: absolute; top: 0; left: 62% !important; width: 22% !important; height: 100%;
+            background: rgba(0, 255, 128, 0.45); border-left: 2px dashed #00ff80; border-right: 2px dashed #00ff80;
+        }
+
+        /* --- MASSIVE SPINNING & GLOWING GYM ANIMATIONS --- */
+        @keyframes massiveGymBounceAndSpin {
+          0%, 100% {
+            transform: translateY(0px) rotate(0deg) scale(1.4);
+            filter: drop-shadow(0 0 20px #9900ff);
+          }
+          50% {
+            transform: translateY(-15px) rotate(180deg) scale(1.6);
+            filter: drop-shadow(0 0 40px #00ffff) drop-shadow(0 0 20px #9900ff);
+          }
+        }
+        @keyframes groundRadarPulse {
+          0% { transform: scale(0.8); opacity: 0.9; }
+          50% { transform: scale(1.8); opacity: 0.2; }
+          100% { transform: scale(0.8); opacity: 0.9; }
+        }
+
+        .massive-animated-gym {
+          position: relative;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 90px;
+          height: 110px;
+        }
+
+        /* MAIN MENU DRAWER OVERLAY (2-Column Command Grid) */
+        #menuModal {
+            display: none;
+            position: fixed; inset: 0; width: 100vw; height: 100vh;
+            background: rgba(5, 2, 12, 0.86); backdrop-filter: blur(10px);
+            z-index: 99999; justify-content: center; align-items: center; padding: 16px;
+        }
+        .menu-drawer {
+            background: linear-gradient(160deg, #160d2b 0%, #0b0616 100%);
+            border: 2px solid rgba(168, 85, 247, 0.65); border-radius: 22px;
+            padding: 22px; width: 100%; max-width: 440px; text-align: center;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.9), 0 0 36px rgba(168, 85, 247, 0.25);
+            font-family: monospace; display: flex; flex-direction: column; gap: 12px;
+            max-height: 88vh; overflow-y: auto;
+        }
+        .menu-drawer h2 {
+            color: #f8fafc; font-size: 1.3rem; font-weight: 900; letter-spacing: 1.5px;
+            margin: 0; text-shadow: 0 0 14px rgba(168, 85, 247, 0.6);
+        }
+        .menu-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; width: 100%;
+        }
+        .menu-tile {
+            background: linear-gradient(145deg, #1a1133, #110a22);
+            border: 1.5px solid var(--tile-col, #475569);
+            border-radius: 13px; padding: 13px 10px; color: #f8fafc;
+            font-family: monospace; font-size: 0.78rem; font-weight: 900; letter-spacing: 0.6px;
+            cursor: pointer; text-align: center;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+            transition: transform 0.14s ease, box-shadow 0.15s ease, filter 0.14s ease;
+        }
+        .menu-tile:hover {
+            transform: translateY(-2px); filter: brightness(1.14);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.7), 0 0 16px var(--tile-col, rgba(168,85,247,0.45));
+        }
+        .menu-tile small {
+            display: block; font-size: 0.63rem; font-weight: 700; color: var(--tile-col, #94a3b8);
+            margin-top: 4px; letter-spacing: 0.4px;
+        }
+
+        /* MOBILE TOUCH D-PAD CONTROLS */
+        .mobile-dpad {
+            position: absolute; bottom: 20px; left: 20px; z-index: 1000;
+            width: 140px; height: 140px; display: grid;
+            grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+            gap: 4px; background: rgba(0, 0, 0, 0.4); padding: 8px; border-radius: 50%;
+            backdrop-filter: blur(4px); border: 2px solid rgba(255,0,85,0.3);
+        }
+        .dpad-btn {
+            background: rgba(255, 0, 85, 0.2); border: 1px solid #ff0055; color: #ff0055;
+            font-size: 1.2rem; display: flex; align-items: center; justify-content: center;
+            border-radius: 8px; cursor: pointer; font-weight: bold;
+        }
+        .dpad-btn:active { background: rgba(255, 0, 85, 0.6); color: #000; }
+        .dpad-up { grid-column: 2; grid-row: 1; }
+        .dpad-left { grid-column: 1; grid-row: 2; }
+        .dpad-right { grid-column: 3; grid-row: 2; }
+        .dpad-down { grid-column: 2; grid-row: 3; }
+
+        /* ACCOUNT LOGIN / REGISTER MODAL */
+        #loginModal {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(0,0,0,0.95); z-index: 999999; display: flex;
+            flex-direction: column; align-items: center; justify-content: center;
+            color: #fff; font-family: monospace; padding: 20px;
+        }
+        .login-box {
+            background: #110a1c; border: 3px solid #9900ff; border-radius: 15px;
+            padding: 20px; width: 100%; max-width: 400px; text-align: center;
+            box-shadow: 0 0 30px rgba(153,0,255,0.4);
+        }
+        .login-input {
+            width: 100%; padding: 10px; margin: 8px 0; background: #222;
+            border: 2px solid #444; color: #fff; border-radius: 8px; font-size: 0.95rem;
+            text-align: center; font-family: monospace;
+        }
+        .starter-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+            max-height: 140px; overflow-y: auto; margin: 8px 0; padding: 4px;
+            background: #181818; border-radius: 8px; border: 1px solid #333;
+        }
+        .starter-option {
+            background: #222; border: 2px solid #555; border-radius: 6px;
+            padding: 4px; cursor: pointer; display: flex; flex-direction: column;
+            align-items: center; transition: all 0.2s;
+        }
+        .starter-option:hover, .starter-option.selected {
+            border-color: #ff0055; box-shadow: 0 0 10px #ff0055; background: #2a101a;
+        }
+
+        /* STRICT LOCATION ERROR MODAL */
+        #locationErrorModal {
+            display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(0,0,0,0.98); z-index: 9999999; flex-direction: column;
+            align-items: center; justify-content: center; color: #fff; font-family: monospace; text-align: center; padding: 20px;
+        }
+
+        /* 3D BATTLE ARENA OVERLAY */
+        #battleModal {
+            display: none;
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: 99999; background: radial-gradient(circle at center, rgba(15, 2, 20, 0.9) 0%, rgba(3, 1, 7, 0.95) 100%);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); flex-direction: column; justify-content: space-between;
+            padding: 15px; color: #fff; padding-bottom: env(safe-area-inset-bottom, 15px);
+        }
+        .battle-header { text-align: center; margin-top: 5px; }
+        .battle-header h2 { font-size: 1.5rem; color: #ff0055; text-shadow: 0 0 12px #ff0055; }
+
+        .battle-arena-field {
+            flex: 1; position: relative; width: 100%; max-width: 500px;
+            margin: 0 auto; display: flex; flex-direction: column;
+            justify-content: space-between; padding: 10px 0; perspective: 600px;
+        }
+        .platform {
+            position: absolute; width: 150px; height: 65px; border-radius: 50%;
+            background: radial-gradient(ellipse at center, rgba(153, 0, 255, 0.3) 0%, rgba(153, 0, 255, 0) 70%);
+            border: 2px solid rgba(153, 0, 255, 0.4); box-shadow: 0 0 20px rgba(153, 0, 255, 0.3);
+            transform: rotateX(60deg);
+        }
+        .platform-wild { top: 90px; right: 20px; border-color: rgba(255, 0, 85, 0.5); background: radial-gradient(ellipse at center, rgba(255, 0, 85, 0.3) 0%, rgba(255, 0, 85, 0) 70%); }
+        .platform-player { bottom: 50px; left: 20px; }
+
+        .combatant {
+            position: absolute; display: flex; flex-direction: column; align-items: center;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .combatant-wild { top: 10px; right: 20px; }
+        .combatant-player { bottom: 25px; left: 25px; }
+
+        .hp-badge {
+            background: rgba(10, 10, 10, 0.85); border: 2px solid #ff0055;
+            border-radius: 10px; padding: 6px 10px; min-width: 140px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5); font-family: monospace; margin-top: 4px;
+        }
+        .hp-bar-outer { width: 100%; height: 8px; background: #222; border-radius: 4px; overflow: hidden; border: 1px solid #444; margin: 3px 0; }
+        .hp-bar-inner { height: 100%; background: #00ff80; width: 100%; transition: width 0.3s ease-out; }
+
+        .charge-attack { transform: translate(100px, -80px) scale(1.15) !important; }
+        .hit-knockback { transform: translate(15px, -15px) scale(0.9) !important; filter: brightness(2) drop-shadow(0 0 15px #ff0000) !important; }
+
+        .battle-controls { max-width: 450px; width: 100%; margin: 0 auto 5px auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; z-index: 100; }
+        .btn-action { width: 100%; padding: 12px; border: none; border-radius: 8px; font-weight: bold; font-size: 0.95rem; cursor: pointer; font-family: monospace; transition: transform 0.1s; }
+        .btn-action:active { transform: scale(0.98); }
+
+        /* Paranormal Codex Sticker Book Modal */
+        .game-modal {
+            display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 2000;
+            background: rgba(15, 10, 25, 0.96); border: 3px solid #9900ff; border-radius: 15px; padding: 18px;
+            text-align: center; color: #fff; box-shadow: 0 0 25px rgba(153, 0, 255, 0.6); width: 92%; max-width: 440px;
+        }
+        .modal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 280px; overflow-y: auto; margin-top: 12px; padding-right: 4px; }
+        .close-x-btn { position: absolute; top: 15px; right: 20px; background: none; border: none; color: #ff0055; font-size: 1.6rem; cursor: pointer; font-weight: bold; }
+        .leaflet-marker-pane .clean-monster-icon { pointer-events: auto !important; z-index: 9999 !important; }
+
+        /* Fullscreen P2P Marketplace Terminal Styling */
+        #tradeMarketModal {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            max-width: 100vw !important;
+            max-height: 100vh !important;
+            transform: none !important;
+            margin: 0 !important;
+            border: none !important;
+            border-radius: 0 !important;
+            z-index: 9999999 !important;
+            box-sizing: border-box !important;
+        }
+        #tradeOfferModal, #marketConfirmBuyModal {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            max-width: 100vw !important;
+            max-height: 100vh !important;
+            transform: none !important;
+            margin: 0 !important;
+            z-index: 10000000 !important;
+            box-sizing: border-box !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HOME SCREEN OVERLAY -->
+    <div id="homeScreenOverlay" style="
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        background-color: #05020a !important; 
+        background-image: radial-gradient(circle at center, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.2) 100%), url('monster_bg.jpeg') !important; 
+        background-size: cover !important;
+        background-position: center !important;
+        background-repeat: no-repeat !important;
+        z-index: 99999999 !important;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        padding: 30px 20px;
+        font-family: monospace;
+        color: #fff;
+        box-sizing: border-box;
+        overflow-y: auto;
+    ">
+        <!-- Top Active Players Badge -->
+        <div style="width: 100%; display: flex; justify-content: flex-start; max-width: 450px; z-index: 2;">
+            <div style="background: rgba(10, 5, 20, 0.85); border: 1px solid rgba(153, 0, 255, 0.4); padding: 6px 14px; border-radius: 20px; display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: bold;">
+                <div style="width: 8px; height: 8px; background-color: #00ff80; border-radius: 50%; box-shadow: 0 0 8px #00ff80;"></div>
+                <span id="landingPlayerCount" style="color: #fff;">1</span> <span style="color:#aaa;">HUNTERS LIVE</span>
+            </div>
+        </div>
+
+        <!-- Center Content & Play Button -->
+        <div style="display: flex; flex-direction: column; align-items: center; text-align: center; width: 100%; max-width: 450px; gap: 15px; z-index: 2; margin: auto 0;">
+            <h1 style="color: #ff0055; font-size: 2.2rem; text-shadow: 0 0 15px #ff0055; margin-bottom: 5px;">GHOST HUNTER GO</h1>
+            <p style="color: #ccc; font-size: 0.85rem; margin-bottom: 10px;">Track, trace, and trap paranormal entities in your city!</p>
+
+            <button onclick="dismissHomeScreen()" style="
+                background: linear-gradient(135deg, #ff0055, #9900ff);
+                color: #fff;
+                font-size: 1.3rem;
+                font-weight: 900;
+                padding: 16px 0;
+                width: 100%;
+                max-width: 280px;
+                border: none;
+                border-radius: 30px;
+                cursor: pointer;
+                box-shadow: 0 6px 20px rgba(255, 0, 85, 0.6);
+                text-transform: uppercase;
+                letter-spacing: 1px;
+            ">START HUNTING</button>
+
+            <div style="background: rgba(10, 5, 20, 0.85); border: 1px solid rgba(153, 0, 255, 0.45); padding: 8px 16px; border-radius: 25px; display: inline-flex; align-items: center; gap: 8px; font-size: 0.78rem; color: #e9d5ff; font-weight: bold;">
+                POWERED BY BLOXCLOUD • MINDDROP
+            </div>
+        </div>
+
+        <!-- Bottom Field Guide Link -->
+        <div style="display: flex; gap: 12px; align-items: center; justify-content: center; width: 100%; max-width: 450px; z-index: 2;">
+            <a href="docs.html" style="background: rgba(10, 5, 20, 0.85); border: 1px solid rgba(153, 0, 255, 0.3); color: #fff; padding: 8px 16px; border-radius: 20px; text-decoration: none; font-weight: bold; font-size: 0.8rem; display: flex; align-items: center; gap: 6px;">FIELD GUIDE</a>
+        </div>
+    </div>
+
+    <!-- ACCOUNT LOGIN / REGISTER MODAL (Disabled — auto-signed in via MindDrop / BloxCloud) -->
+    <div id="loginModal" style="display: none !important;">
+        <div class="login-box">
+            <h2 style="color: #ff0055; font-size: 1.4rem; text-shadow: 0 0 10px #ff0055;">HUNTER VAULT LOGIN</h2>
+            <p style="font-size: 0.75rem; color: #aaa; margin-top: 4px;">Log in or sign up to access your relic vault!</p>
+            
+            <input type="text" id="usernameInput" class="login-input" placeholder="Hunter Username..." maxlength="15">
+            <input type="password" id="passwordInput" class="login-input" placeholder="Password..." maxlength="20">
+            
+            <div id="starterSection" style="display: none; margin-top: 8px;">
+                <p style="font-size: 0.75rem; color: #ff0055; text-align: left;">CHOOSE STARTER ENTITY:</p>
+                <div id="starterSelectionGrid" class="starter-grid"></div>
+            </div>
+            
+            <button class="btn-hud" style="width: 100%; margin-top: 12px;" onclick="handleAccountAction()">CONTINUE</button>
+            
+            <p id="loginToggleText" style="font-size: 0.7rem; color: #888; margin-top: 10px; cursor: pointer; text-decoration: underline;" onclick="toggleAuthMode()">New hunter? Click here to Sign Up</p>
+        </div>
+    </div>
+
+    <!-- STRICT LOCATION ERROR MODAL -->
+    <div id="locationErrorModal">
+        <div style="background: #110a1c; border: 3px solid #ff0055; border-radius: 15px; padding: 30px; max-width: 400px; box-shadow: 0 0 30px rgba(255,0,85,0.4);">
+            <h2 style="color: #ff0055; font-size: 1.5rem; margin-bottom: 10px; text-shadow: 0 0 10px #ff0055;">GPS BLOCKED!</h2>
+            <p style="font-size: 0.85rem; color: #ccc; line-height: 1.4; margin-bottom: 15px;">Ghost Hunter Go needs your real-world location to track local paranormal anomalies.</p>
+            <button class="btn-hud" style="background: #ff0055; color: #fff; width: 100%; border: none; padding: 12px; border-radius: 5px; font-weight: bold; cursor: pointer;" onclick="location.reload()">I FIXED IT! RELOAD GAME</button>
+        </div>
+    </div>
+
+    <!-- HUD Overlay -->
+    <div class="hud">
+        <h1 id="hudTitle">GHOST HUNTER</h1>
+        <p><b>HUNTER LVL:</b> <span id="accountLevelVal">1</span></p>
+        <p style="cursor: pointer;" onclick="if(window.openLocationModal) window.openLocationModal();" title="Click to change location"><b>LAT:</b> <span id="latVal">Loading...</span> <span style="font-size: 0.65rem; color: #00ffcc;">[EDIT]</span></p>
+        <p style="cursor: pointer;" onclick="if(window.openLocationModal) window.openLocationModal();" title="Click to change location"><b>LNG:</b> <span id="lngVal">Loading...</span> <span style="font-size: 0.65rem; color: #00ffcc;">[EDIT]</span></p>
+        <hr style="margin: 6px 0; border-color: #333;">
+        <p><b>INVENTORY:</b> <span id="inventoryCount">0</span> Relics</p>
+        <p><b>VAULT:</b> <span id="rotBalance">500</span> <span style="color: #00ffcc; font-weight: bold;">ECTO</span></p>
+    </div>
+
+    <!-- PLAYER PROFILE WIDGET (TOP RIGHT) -->
+    <div id="playerProfileWidget" style="
+        position: absolute; top: 15px; right: 15px; z-index: 1000;
+        background: rgba(10, 10, 10, 0.9); border: 2px solid #ff0055;
+        border-radius: 12px; padding: 8px 12px; color: #fff;
+        box-shadow: 0 0 15px rgba(255, 0, 85, 0.4); font-family: monospace;
+        display: flex; align-items: center; gap: 10px; width: 180px; pointer-events: none;
+    ">
+        <div style="position: relative; width: 42px; height: 42px; border-radius: 50%; border: 2px solid #ff0055; overflow: hidden; background: #222; flex-shrink: 0;">
+            <img id="widgetActiveRotImg" src="" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'">
+        </div>
+        <div style="display: flex; flex-direction: column; text-align: left; width: 100%; overflow: hidden;">
+            <div style="font-size: 0.75rem; font-weight: bold; color: #ff0055; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" id="widgetUsername">Hunter</div>
+            <div style="font-size: 0.65rem; color: #fff;">LVL <span id="widgetAccLevel">1</span></div>
+            <div style="width: 100%; height: 5px; background: #333; border-radius: 3px; margin-top: 3px; overflow: hidden; border: 1px solid #555;">
+                <div id="widgetXpBar" style="height: 100%; background: #ff0055; width: 0%; transition: width 0.3s ease;"></div>
+            </div>
+            <div style="font-size: 0.55rem; color: #aaa; margin-top: 2px; text-align: right;"><span id="widgetXpText">0 / 200</span> XP</div>
+        </div>
+    </div>
+
+    <!-- HUD BUTTONS (Bottom Right) -->
+    <div class="hud-buttons">
+        <button id="challengesHudBtn" class="btn-hud btn-hud-gold" onclick="if(typeof window.openChallengesModal==='function') window.openChallengesModal();">QUESTS &amp; CRATES</button>
+        <button class="btn-hud btn-hud-shop" onclick="openShopModal()">HUNTER SHOP</button>
+        <div style="display:flex; gap:6px;">
+            <button class="btn-hud btn-hud-glass" style="padding:8px 11px; font-size:0.72rem;" onclick="if(window.openLocationModal) window.openLocationModal();">LOCATION</button>
+            <button class="btn-hud btn-hud-glass" style="padding:8px 11px; font-size:0.72rem; border-color:rgba(52,211,153,0.55); color:#34d399;" onclick="if(typeof window.recenterGPS === 'function') window.recenterGPS();">GPS</button>
+            <button id="bgmToggleBtn" class="btn-hud btn-hud-glass" style="padding:8px 11px; font-size:0.72rem;" onclick="window.gameAudio.toggleBgm()">BGM: OFF</button>
+        </div>
+        <button class="btn-hud btn-hud-menu" onclick="toggleGameMenu()">HUNTER MENU</button>
+    </div>
+
+    <!-- EXPANDED GAME MENU DRAWER MODAL -->
+    <div id="menuModal" onclick="if(event.target===this) toggleGameMenu();">
+        <div class="menu-drawer">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div style="text-align:left;">
+                    <h2>HUNTER COMMAND</h2>
+                    <div style="font-size:0.68rem; color:#94a3b8; margin-top:2px;">Vault, Shop, Dex, Crates &amp; Arena</div>
+                </div>
+                <button onclick="toggleGameMenu()" style="background:#ff0055; color:#fff; border:2px solid #fff; border-radius:50%; width:34px; height:34px; font-weight:900; cursor:pointer; font-family:monospace;">X</button>
+            </div>
+
+            <div class="menu-grid">
+                <button class="menu-tile" style="--tile-col:#fde047;" onclick="closeGameMenu(); openInventory()">
+                    VAULT &amp; GEAR
+                    <small>Beasts &amp; Weapons</small>
+                </button>
+                <button class="menu-tile" style="--tile-col:#38bdf8;" onclick="closeGameMenu(); openShopModal()">
+                    HUNTER SHOP
+                    <small>Traps, Coats &amp; Crates</small>
+                </button>
+                <button class="menu-tile" style="--tile-col:#22d3ee;" onclick="closeGameMenu(); openDex()">
+                    PARANORMAL DEX
+                    <small><span id="dexCountModal">0</span> / <span id="totalBrainrotsModal">50</span> Found</small>
+                </button>
+                <button class="menu-tile" style="--tile-col:#34d399;" onclick="closeGameMenu(); if(typeof window.openChallengesModal==='function') window.openChallengesModal();">
+                    QUESTS &amp; CRATES
+                    <small>Free Daily Rewards</small>
+                </button>
+                <button class="menu-tile" style="--tile-col:#c084fc;" onclick="closeGameMenu(); openTeamSelect('ai')">
+                    3v3 ANOMALY
+                    <small>Squad Practice</small>
+                </button>
+                <button class="menu-tile" style="--tile-col:#ff0055;" onclick="closeGameMenu(); openTeamSelect('pvp')">
+                    ONLINE PVP
+                    <small>Live Hunter Duel</small>
+                </button>
+                <button class="menu-tile" style="--tile-col:#f472b6;" onclick="closeGameMenu(); window.openBattlePassModal()">
+                    HUNTER PASS
+                    <small>Season 1 Track</small>
+                </button>
+                <button class="menu-tile" style="--tile-col:#a855f7;" onclick="closeGameMenu(); window.openTradeInMenu();">
+                    TRADE-IN REROLL
+                    <small>Fuse Duplicates</small>
+                </button>
+                <button class="menu-tile" style="--tile-col:#10b981;" onclick="closeGameMenu(); openReviveModal()">
+                    HEAL POTIONS
+                    <small>Owned: <span id="potionHudCountModal">3</span></small>
+                </button>
+                <button id="movementModeBtn" class="menu-tile" style="--tile-col:#f59e0b;" onclick="closeGameMenu(); window.toggleMovementMode()">
+                    MODE: D-PAD
+                    <small>Tap for Real GPS</small>
+                </button>
+            </div>
+
+            <button class="btn-hud btn-hud-glass" style="width:100%; margin-top:4px;" onclick="toggleGameMenu()">CLOSE MENU</button>
+        </div>
+    </div>
+
+    <!-- MOBILE TOUCH D-PAD (Using safe HTML codes for arrows) -->
+    <div class="mobile-dpad">
+        <div class="dpad-btn dpad-up" ontouchstart="simulateKey('ArrowUp', true)" ontouchend="simulateKey('ArrowUp', false)" onmousedown="simulateKey('ArrowUp', true)" onmouseup="simulateKey('ArrowUp', false)">&#9650;</div>
+        <div class="dpad-btn dpad-left" ontouchstart="simulateKey('ArrowLeft', true)" ontouchend="simulateKey('ArrowLeft', false)" onmousedown="simulateKey('ArrowLeft', true)" onmouseup="simulateKey('ArrowLeft', false)">&#9664;</div>
+        <div class="dpad-btn dpad-right" ontouchstart="simulateKey('ArrowRight', true)" ontouchend="simulateKey('ArrowRight', false)" onmousedown="simulateKey('ArrowRight', true)" onmouseup="simulateKey('ArrowRight', false)">&#9654;</div>
+        <div class="dpad-btn dpad-down" ontouchstart="simulateKey('ArrowDown', true)" ontouchend="simulateKey('ArrowDown', false)" onmousedown="simulateKey('ArrowDown', true)" onmouseup="simulateKey('ArrowDown', false)">&#9660;</div>
+    </div>
+
+    <!-- Map Container -->
+    <div id="map"></div>
+
+    <!-- 3D BATTLE ARENA OVERLAY -->
+    <div id="battleModal">
+        <div class="battle-header" style="position: relative; width: 100%;">
+            <button id="battleSfxBtn" onclick="if(window.BattleSFX) window.BattleSFX.toggle();" style="position: absolute; top: 0; left: 0; background: rgba(56,189,248,0.18); border: 1.5px solid #38bdf8; color: #38bdf8; padding: 6px 12px; border-radius: 8px; font-family: monospace; font-size: 0.75rem; font-weight: 900; letter-spacing: 0.8px; cursor: pointer;">SFX: ON</button>
+            <button onclick="document.getElementById('battleModal').style.display='none';" style="position: absolute; top: 0; right: 0; background: rgba(255,0,85,0.25); border: 1.5px solid #ff0055; color: #ff0055; padding: 6px 14px; border-radius: 8px; font-family: monospace; font-size: 0.78rem; font-weight: 900; letter-spacing: 0.8px; cursor: pointer;">FLEE</button>
+            <h2 id="wildName">PARANORMAL ANOMALY!</h2>
+            <p id="wildRarity" style="color: #ffcc00; font-family: monospace; font-size: 0.8rem;">RARITY: RARE</p>
+        </div>
+
+        <div id="arenaField" class="battle-arena-field">
+            <div class="platform platform-wild"></div>
+            <div class="platform platform-player"></div>
+
+            <div id="wildCombatant" class="combatant combatant-wild">
+                <div id="wildCardContainer"></div>
+                <div class="hp-badge" style="border-color: #ff0055;">
+                    <div style="font-weight: bold; font-size: 0.7rem;" id="wildBadgeName">WILD ENTITY</div>
+                    <div class="hp-bar-outer"><div id="wildHpBar" class="hp-bar-inner" style="background: #ff0055;"></div></div>
+                    <div id="wildHpText" style="font-size: 0.55rem; color: #aaa; text-align: right;">100/100 HP</div>
+                </div>
+            </div>
+
+            <div id="playerCombatant" class="combatant combatant-player">
+                <div id="playerFighterInner" style="width: 100px; height: 100px; display: flex; align-items: center; justify-content: center;">
+                    <div id="playerCardContainer" style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"></div>
+                </div>
+                <div class="hp-badge" style="border-color: #ff0055;">
+                    <div id="myFighterName" style="font-weight: bold; font-size: 0.7rem;">Hunter Entity (Lvl 1)</div>
+                    <div class="hp-bar-outer"><div id="myHpBar" class="hp-bar-inner"></div></div>
+                    <div id="myHpText" style="font-size: 0.55rem; color: #aaa;">50/50 HP</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="battleLog" style="font-size: 0.85rem; color: #00ff80; font-family: monospace; text-align: center; margin-bottom: 6px; min-height: 20px;">
+            Trace the binding spiral to contain the anomaly!
+        </div>
+
+        <div id="battleActionsContainer" class="battle-controls" style="width: 100%; max-width: 480px; margin: 0 auto;">
+            <!-- Rendered dynamically by battle.js 4-Move Tactical Kit -->
+        </div>
+    </div>
+
+    <!-- PARANORMAL DEX MODAL -->
+    <div id="dexModal" class="game-modal" style="border-color: #00ccff; box-shadow: 0 0 25px rgba(0,204,255,0.6);">
+        <button class="close-x-btn" style="color: #00ccff;" onclick="closeDex()">X</button>
+        <h2 style="color: #00ccff; font-size: 1.3rem; margin-bottom: 8px; text-shadow: 0 0 10px #00ccff;">PARANORMAL DEX</h2>
+        <p style="font-size: 0.75rem; color: #aaa;">Log all discovered spirits and entities!</p>
+        <div id="dexGrid" class="modal-grid"></div>
+        <button class="btn-action" style="background: #00ccff; color: #000; margin-top: 12px;" onclick="closeDex()">CLOSE DEX</button>
+    </div>
+
+    <!-- ADMIN ACCOUNTS PANEL MODAL -->
+    <div id="adminModal" class="game-modal" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); width:90%; max-width:500px; max-height:80vh; overflow-y:auto; border-color:#ff0055; box-shadow:0 0 25px rgba(255,0,85,0.6); z-index:999999; text-align:left;">
+        <button class="close-x-btn" style="color:#ff0055;" onclick="closeAdminPanel()">X</button>
+        <h2 style="color:#ff0055; font-size:1.2rem; margin-bottom:12px; text-shadow:0 0 10px #ff0055;">ADMIN: ALL HUNTER ACCOUNTS</h2>
+        <div id="adminAccountsList" style="display:flex; flex-direction:column; gap:10px;"></div>
+        <div style="margin-top:15px; display:flex; justify-content:space-between;">
+            <button onclick="clearAllAccounts()" style="background:#ff0055; color:#fff; border:none; padding:8px 12px; border-radius:4px; cursor:pointer; font-weight:bold; font-size:0.75rem; font-family:monospace;">WIPE ALL ACCOUNTS</button>
+            <button onclick="renderAdminPanel()" style="background:#00ccff; color:#000; border:none; padding:8px 12px; border-radius:4px; cursor:pointer; font-weight:bold; font-size:0.75rem; font-family:monospace;">REFRESH LIST</button>
+        </div>
+    </div>
+
+    <!-- INVENTORY MODAL STRUCTURE -->
+    <div id="inventoryModal">
+        <!-- HEADER IS RENDERED DYNAMICALLY BY INVENTORY.JS -->
+    </div>
+
+    <!-- Script Helpers -->
+    <script>
+        function dismissHomeScreen() {
+            const overlay = document.getElementById('homeScreenOverlay');
+            if (overlay) overlay.style.display = 'none';
+        }
+
+        async function updateRealPlayerCount() {
+            const countEl = document.getElementById('landingPlayerCount');
+            if (!countEl) return;
+            try {
+                if (typeof firebase !== 'undefined' && firebase.firestore) {
+                    const snapshot = await firebase.firestore().collection('accounts').get();
+                    countEl.innerText = Math.max(1, snapshot.size);
+                } else {
+                    countEl.innerText = "1";
+                }
+            } catch (err) {
+                countEl.innerText = "1";
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', updateRealPlayerCount);
+
+        window.addEventListener('DOMContentLoaded', () => {
+            window.populateStarterGrid = function() {
+                const grid = document.getElementById('starterSelectionGrid');
+                if (!grid || typeof paranormalSpawns === 'undefined') return;
+                
+                grid.innerHTML = '';
+                const commonStarters = paranormalSpawns.filter(c => c.rarity && c.rarity.toLowerCase() === 'common');
+                
+                commonStarters.forEach((char, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'starter-option' + (index === 0 ? ' selected' : '');
+                    if (index === 0) window.selectedStarter = char;
+                    
+                    div.innerHTML = `
+                        <img src="${char.image}" style="width: 40px; height: 40px; object-fit: contain;" onerror="this.style.display='none'">
+                        <span style="font-size: 0.6rem; margin-top: 2px; color: #fff;">${char.name}</span>
+                    `;
+                    div.onclick = () => {
+                        document.querySelectorAll('.starter-option').forEach(el => el.classList.remove('selected'));
+                        div.classList.add('selected');
+                        window.selectedStarter = char;
+                    };
+                    grid.appendChild(div);
+                });
+            };
+            
+            if (typeof window.populateStarterGrid === 'function') {
+                window.populateStarterGrid();
+            }
+        });
+
+        function simulateKey(key, isDown) {
+            const eventType = isDown ? 'keydown' : 'keyup';
+            window.dispatchEvent(new KeyboardEvent(eventType, { key: key }));
+        }
+
+        function toggleGameMenu() {
+            const modal = document.getElementById('menuModal');
+            if (!modal) return;
+            const isOpen = modal.style.display === 'flex';
+            if (!isOpen) {
+                const dexCountEl = document.getElementById('dexCount');
+                const totalRotEl = document.getElementById('totalBrainrots');
+                const potionEl = document.getElementById('potionHudCount');
+                
+                if (dexCountEl && document.getElementById('dexCountModal')) document.getElementById('dexCountModal').innerText = dexCountEl.innerText;
+                if (totalRotEl && document.getElementById('totalBrainrotsModal')) document.getElementById('totalBrainrotsModal').innerText = totalRotEl.innerText;
+                if (potionEl && document.getElementById('potionHudCountModal')) document.getElementById('potionHudCountModal').innerText = potionEl.innerText;
+            }
+            modal.style.display = isOpen ? 'none' : 'flex';
+        }
+
+        function closeGameMenu() {
+            const modal = document.getElementById('menuModal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        // MASTER WEAPON SYNC - Forces the hidden save engine to recognize your weapons
+        setInterval(() => {
+            if (window.playerData && window._internalPlayerData) {
+                if (window.playerData.gear) window._internalPlayerData.gear = window.playerData.gear;
+                if (window.playerData.equipped) window._internalPlayerData.equipped = window.playerData.equipped;
+            }
+        }, 500);
+
+    </script>
+
+    <!-- Game Scripts with Cache-Busting Version Query Parameters -->
+    <script src="database.js?v=4.1"></script>
+    <script src="gear.js?v=5.0"></script>
+    <script src="collision.js?v=4.0"></script>
+    <script src="player.js?v=12.5"></script>
+    <script src="evolution.js?v=4.0"></script>
+    <script src="firebase.js?v=4.0"></script>
+    <script src="dex.js?v=5.0"></script>
+    <script src="inventory.js?v=5.1"></script>
+    <script src="teamSelect.js?v=4.0"></script>
+    <script src="battle.js?v=5.6"></script>
+    <script src="battle3v3.js?v=4.0"></script>
+    <script src="matchmaking.js?v=4.0"></script>
+    <script src="battlePvP.js?v=4.0"></script>
+    <script src="spawner.js?v=4.2"></script>
+    <script src="gyms.js?v=4.0"></script>
+    <script src="revive.js?v=4.0"></script>
+    <script src="tokenEconomy.js?v=5.0"></script>
+    <script src="shop.js?v=5.4"></script>
+    <script src="account.js?v=4.1"></script>
+    <script src="weather.js?v=4.0"></script>
+    <script src="audio.js?v=4.0"></script>
+    <script src="battlePass.js?v=5.0"></script>
+    <script src="armory.js?v=4.0"></script>
+    <script src="altars.js?v=4.1"></script>
+    <script src="progression.js?v=1.1"></script>
+    <script src="ritual.js?v=4.0"></script>
+    <script src="main.js?v=4.7"></script>
+</body>
+</html>
