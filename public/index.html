@@ -156,6 +156,49 @@
             border: 2px solid #fde047;
             box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
         }
+        .game-search-wrap {
+            position: relative;
+            width: 100%;
+            max-width: 520px;
+            margin: 0 auto 12px;
+        }
+        .game-search-input {
+            width: 100%;
+            padding: 12px 42px 12px 16px;
+            border-radius: 14px;
+            border: 1.5px solid rgba(251, 191, 36, 0.48);
+            background: rgba(20, 9, 4, 0.9);
+            color: #fffbeb;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            outline: none;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+            transition: border-color 0.14s, box-shadow 0.14s;
+        }
+        .game-search-input::placeholder { color: #b49a7c; font-weight: 600; }
+        .game-search-input:focus {
+            border-color: #fde047;
+            box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.25), 0 8px 22px rgba(0, 0, 0, 0.55);
+        }
+        .game-search-clear {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(180, 83, 9, 0.35);
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            color: #fef3c7;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            font-size: 11px;
+            font-weight: 900;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
         @media (max-width: 640px) {
             .home-shop-banner { padding: 14px; gap: 12px; }
             .home-shop-banner .home-shop-cta { width: 100%; text-align: center; }
@@ -2139,6 +2182,12 @@
                 <button type="button" class="btn btn-amber home-shop-cta" onclick="event.stopPropagation(); openStoreModal();" style="padding:14px 28px; font-size:14px; letter-spacing:0.8px; border-radius:14px; white-space:nowrap;">OPEN ITEM SHOP</button>
             </div>
 
+            <!-- Live Game Search Bar -->
+            <div class="game-search-wrap">
+                <input id="gameSearchInput" type="text" class="game-search-input" placeholder="Search games (e.g. Gold Rush, Canyon Wars, Trivia, Hidden Object)..." oninput="applyGameCatalogFilter()" onkeydown="if(event.key==='Escape'){clearGameSearch();}" autocomplete="off">
+                <button id="gameSearchClearBtn" type="button" class="game-search-clear hidden" onclick="clearGameSearch()" aria-label="Clear search">X</button>
+            </div>
+
             <!-- Category Filter Bar -->
             <div class="cat-filter-bar">
                 <button type="button" class="cat-pill active" data-filter="all" onclick="filterGameCatalog('all')">All Games (6)</button>
@@ -2149,6 +2198,10 @@
             </div>
 
             <!-- Big Visual Game Catalog -->
+            <div id="gameSearchEmpty" class="hidden" style="text-align:center; padding:26px 14px; border-radius:16px; background:rgba(20,9,4,0.75); border:1px dashed rgba(251,191,36,0.4); margin-bottom:14px;">
+                <div id="gameSearchEmptyText" style="font-size:14px; font-weight:800; color:#fde68a;">No games found.</div>
+                <button type="button" class="btn btn-amber" onclick="clearGameSearch(); filterGameCatalog('all');" style="margin-top:10px; padding:8px 16px; font-size:12px;">Show All Games</button>
+            </div>
             <div class="portal-grid">
                 <div class="game-tile" data-cat="strategy" onclick="openGameLobby('rush100')">
                     <div class="game-tile-art-wrap">
@@ -4661,14 +4714,45 @@
         let passWs = null, passSelfId = null, passTimerInt = null, passRoomCode = '';
         let passSuggestDebounce = null, passSuggestions = [];
 
-        function filterGameCatalog(cat) {
-            document.querySelectorAll('.cat-pill').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.filter === cat);
-            });
+        let activeGameCategory = 'all';
+
+        function applyGameCatalogFilter() {
+            const inp = document.getElementById('gameSearchInput');
+            const clr = document.getElementById('gameSearchClearBtn');
+            const q = inp ? inp.value.trim().toLowerCase() : '';
+            if (clr) clr.classList.toggle('hidden', !q);
+
+            let visibleCount = 0;
             document.querySelectorAll('.portal-grid .game-tile').forEach(tile => {
-                const show = cat === 'all' || tile.dataset.cat === cat;
+                const catMatch = activeGameCategory === 'all' || tile.dataset.cat === activeGameCategory;
+                const text = (tile.textContent || '').toLowerCase();
+                const searchMatch = !q || text.includes(q);
+                const show = catMatch && searchMatch;
                 tile.classList.toggle('hidden', !show);
+                if (show) visibleCount++;
             });
+
+            const emptyBox = document.getElementById('gameSearchEmpty');
+            const emptyTxt = document.getElementById('gameSearchEmptyText');
+            if (emptyBox) {
+                emptyBox.classList.toggle('hidden', visibleCount > 0);
+                if (emptyTxt && q) emptyTxt.textContent = `No games found matching "${inp.value.trim()}".`;
+                else if (emptyTxt) emptyTxt.textContent = 'No games found in this category.';
+            }
+        }
+
+        function clearGameSearch() {
+            const inp = document.getElementById('gameSearchInput');
+            if (inp) inp.value = '';
+            applyGameCatalogFilter();
+        }
+
+        function filterGameCatalog(cat) {
+            activeGameCategory = cat || 'all';
+            document.querySelectorAll('.cat-pill').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.filter === activeGameCategory);
+            });
+            applyGameCatalogFilter();
         }
 
         function selectGameHubMode(game) {
