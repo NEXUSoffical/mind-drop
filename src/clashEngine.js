@@ -591,11 +591,14 @@ class ClashEngine {
         room.state = 'FINISHED';
         const eloChanges = {};
 
+        const isPractice = room.players.some(p => p.isBot);
         for (const p of room.players) {
             if (!p.isBot) {
                 const opp = room.players.find(o => o.id !== p.id);
                 const res = !winner ? 'DRAW' : (winner.id === p.id ? 'WIN' : 'LOSS');
-                const change = eloStore.recordMatch(p.profileKey, p.name, opp ? opp.elo : 0, res, Boolean(p.isAccount));
+                const change = isPractice
+                    ? eloStore.recordPracticeMatch(p.profileKey, p.name, Boolean(p.isAccount))
+                    : eloStore.recordMatch(p.profileKey, p.name, opp ? opp.elo : 0, res, Boolean(p.isAccount));
                 p.elo = change.newElo;
                 p.rank = change.rank;
                 eloChanges[p.id] = change;

@@ -5640,8 +5640,10 @@
                     const sign = myChange.delta >= 0 ? '+' : '';
                     const xpTxt = myChange.xpGained ? ` • +${myChange.xpGained} XP` : '';
                     const lvlTxt = myChange.leveledUp && myChange.levelInfo ? ` • LEVEL UP -> LVL ${myChange.levelInfo.level}!` : '';
-                    eloEl.textContent = `${myChange.oldElo} -> ${myChange.newElo} ELO (${sign}${myChange.delta})${xpTxt}${lvlTxt}`;
-                    eloEl.style.color = myChange.leveledUp ? '#fde047' : (myChange.delta >= 0 ? '#34d399' : '#fb7185');
+                    eloEl.textContent = myChange.isPractice
+                        ? 'PRACTICE MATCH (VS AI) • ELO UNCHANGED'
+                        : `${myChange.oldElo} -> ${myChange.newElo} ELO (${sign}${myChange.delta})${xpTxt}${lvlTxt}`;
+                    eloEl.style.color = myChange.isPractice ? '#94a3b8' : (myChange.leveledUp ? '#fde047' : (myChange.delta >= 0 ? '#34d399' : '#fb7185'));
                     eloEl.classList.remove('hidden');
                     if (myChange.leveledUp) {
                         playSfx(523, 0.14, 'triangle', 0.15, 0.1);
@@ -6086,8 +6088,10 @@
                     const sign = myChange.delta >= 0 ? '+' : '';
                     const xpTxt = myChange.xpGained ? ` • +${myChange.xpGained} XP` : '';
                     const lvlTxt = myChange.leveledUp && myChange.levelInfo ? ` • LEVEL UP -> LVL ${myChange.levelInfo.level}!` : '';
-                    eloEl.textContent = `${myChange.oldElo} -> ${myChange.newElo} ELO (${sign}${myChange.delta})${xpTxt}${lvlTxt}`;
-                    eloEl.style.color = myChange.leveledUp ? '#fde047' : (myChange.delta >= 0 ? '#34d399' : '#fb7185');
+                    eloEl.textContent = myChange.isPractice
+                        ? 'PRACTICE MATCH (VS AI) • ELO UNCHANGED'
+                        : `${myChange.oldElo} -> ${myChange.newElo} ELO (${sign}${myChange.delta})${xpTxt}${lvlTxt}`;
+                    eloEl.style.color = myChange.isPractice ? '#94a3b8' : (myChange.leveledUp ? '#fde047' : (myChange.delta >= 0 ? '#34d399' : '#fb7185'));
                     eloEl.classList.remove('hidden');
                 } else {
                     eloEl.classList.add('hidden');
@@ -6713,8 +6717,10 @@
                     const sign = myChange.delta >= 0 ? '+' : '';
                     const xpTxt = myChange.xpGained ? ` • +${myChange.xpGained} XP` : '';
                     const lvlTxt = myChange.leveledUp && myChange.levelInfo ? ` • LEVEL UP -> LVL ${myChange.levelInfo.level}!` : '';
-                    eloEl.textContent = `${myChange.oldElo} -> ${myChange.newElo} ELO (${sign}${myChange.delta})${xpTxt}${lvlTxt}`;
-                    eloEl.style.color = myChange.leveledUp ? '#fde047' : (myChange.delta >= 0 ? '#34d399' : '#fb7185');
+                    eloEl.textContent = myChange.isPractice
+                        ? 'PRACTICE MATCH (VS AI) • ELO UNCHANGED'
+                        : `${myChange.oldElo} -> ${myChange.newElo} ELO (${sign}${myChange.delta})${xpTxt}${lvlTxt}`;
+                    eloEl.style.color = myChange.isPractice ? '#94a3b8' : (myChange.leveledUp ? '#fde047' : (myChange.delta >= 0 ? '#34d399' : '#fb7185'));
                     eloEl.classList.remove('hidden');
                 } else {
                     eloEl.classList.add('hidden');
@@ -7951,8 +7957,10 @@
                     const sign = myChange.delta >= 0 ? '+' : '';
                     const xpTxt = myChange.xpGained ? ` • +${myChange.xpGained} XP` : '';
                     const lvlTxt = myChange.leveledUp && myChange.levelInfo ? ` • LEVEL UP -> LVL ${myChange.levelInfo.level}!` : '';
-                    eloEl.textContent = `${myChange.oldElo} -> ${myChange.newElo} ELO (${sign}${myChange.delta})${xpTxt}${lvlTxt}`;
-                    eloEl.style.color = myChange.leveledUp ? '#fde047' : (myChange.delta >= 0 ? '#34d399' : '#fb7185');
+                    eloEl.textContent = myChange.isPractice
+                        ? 'PRACTICE MATCH (VS AI) • ELO UNCHANGED'
+                        : `${myChange.oldElo} -> ${myChange.newElo} ELO (${sign}${myChange.delta})${xpTxt}${lvlTxt}`;
+                    eloEl.style.color = myChange.isPractice ? '#94a3b8' : (myChange.leveledUp ? '#fde047' : (myChange.delta >= 0 ? '#34d399' : '#fb7185'));
                     eloEl.classList.remove('hidden');
                 } else {
                     eloEl.classList.add('hidden');
@@ -8887,8 +8895,10 @@
                     const sign = myChange.delta >= 0 ? '+' : '';
                     const xpTxt = myChange.xpGained ? ` • +${myChange.xpGained} XP` : '';
                     const lvlTxt = myChange.leveledUp && myChange.levelInfo ? ` • LEVEL UP -> LVL ${myChange.levelInfo.level}!` : '';
-                    eloEl.textContent = `${myChange.oldElo} -> ${myChange.newElo} ELO (${sign}${myChange.delta})${xpTxt}${lvlTxt}`;
-                    eloEl.style.color = myChange.leveledUp ? '#fde047' : (myChange.delta >= 0 ? '#34d399' : '#fb7185');
+                    eloEl.textContent = myChange.isPractice
+                        ? 'PRACTICE MATCH (VS AI) • ELO UNCHANGED'
+                        : `${myChange.oldElo} -> ${myChange.newElo} ELO (${sign}${myChange.delta})${xpTxt}${lvlTxt}`;
+                    eloEl.style.color = myChange.isPractice ? '#94a3b8' : (myChange.leveledUp ? '#fde047' : (myChange.delta >= 0 ? '#34d399' : '#fb7185'));
                     eloEl.classList.remove('hidden');
                 } else {
                     eloEl.classList.add('hidden');
@@ -9078,8 +9088,10 @@
                     const sign = myChange.delta >= 0 ? '+' : '';
                     const xpTxt = myChange.xpGained ? ` • +${myChange.xpGained} XP` : '';
                     const lvlTxt = myChange.leveledUp && myChange.levelInfo ? ` • LEVEL UP -> LVL ${myChange.levelInfo.level}!` : '';
-                    eloEl.textContent = `${myChange.oldElo} -> ${myChange.newElo} ELO (${sign}${myChange.delta})${xpTxt}${lvlTxt}`;
-                    eloEl.style.color = myChange.leveledUp ? '#fde047' : (myChange.delta > 0 ? '#34d399' : (myChange.delta < 0 ? '#fb7185' : '#fbbf24'));
+                    eloEl.textContent = myChange.isPractice
+                        ? 'PRACTICE MATCH (VS AI) • ELO UNCHANGED'
+                        : `${myChange.oldElo} -> ${myChange.newElo} ELO (${sign}${myChange.delta})${xpTxt}${lvlTxt}`;
+                    eloEl.style.color = myChange.isPractice ? '#94a3b8' : (myChange.leveledUp ? '#fde047' : (myChange.delta > 0 ? '#34d399' : (myChange.delta < 0 ? '#fb7185' : '#fbbf24')));
                     eloEl.style.borderColor = myChange.leveledUp ? 'rgba(253,224,71,0.7)' : (myChange.delta > 0 ? 'rgba(52,211,153,0.5)' : (myChange.delta < 0 ? 'rgba(251,113,133,0.5)' : 'rgba(251,191,36,0.5)'));
                     eloEl.classList.remove('hidden');
                     document.getElementById('koGuestPrompt').classList.toggle('hidden', Boolean(authUser));

@@ -259,6 +259,20 @@ class EloStore {
         return delta;
     }
 
+    recordPracticeMatch(rawKey, displayName, isAccount = false) {
+        const profile = this.getProfile(rawKey, displayName, isAccount);
+        return {
+            isPractice: true,
+            oldElo: profile.elo,
+            newElo: profile.elo,
+            delta: 0,
+            xpGained: 0,
+            leveledUp: false,
+            levelInfo: profile.levelInfo,
+            rank: profile.rank,
+        };
+    }
+
     recordMatch(rawKey, displayName, oppElo, result, isAccount = false) {
         const key = this._cleanKey(rawKey);
         const profile = this.getProfile(key, displayName, isAccount);

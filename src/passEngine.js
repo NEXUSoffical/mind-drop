@@ -376,6 +376,7 @@ class DynamitePassEngine {
                 : (winner ? [winner.id] : [])
         );
 
+        const isPractice = room.players.some(p => p.isBot);
         const avgElo = Math.round(room.players.reduce((s, p) => s + (p.elo ?? 0), 0) / Math.max(1, room.players.length));
         for (const p of room.players) {
             if (!p.isBot) {
@@ -383,7 +384,9 @@ class DynamitePassEngine {
                 const oppElo = room.players.length === 2
                     ? ((room.players.find(o => o.id !== p.id) || {}).elo ?? avgElo)
                     : avgElo;
-                const change = eloStore.recordMatch(p.profileKey, p.name, oppElo, res, Boolean(p.isAccount));
+                const change = isPractice
+                    ? eloStore.recordPracticeMatch(p.profileKey, p.name, Boolean(p.isAccount))
+                    : eloStore.recordMatch(p.profileKey, p.name, oppElo, res, Boolean(p.isAccount));
                 p.elo = change.newElo;
                 p.rank = change.rank;
                 eloChanges[p.id] = change;

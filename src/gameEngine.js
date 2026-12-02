@@ -389,10 +389,13 @@ class DuelCombatEngine {
                 const p1PreElo = p1.elo ?? 0;
                 const p2PreElo = p2.elo ?? 0;
 
+                const isPractice = duel.players.some(p => p.isBot);
                 for (const [me, opp, oppElo] of [[p1, p2, p2PreElo], [p2, p1, p1PreElo]]) {
                     if (!me.isBot) {
                         const res = !winner ? 'DRAW' : (winner.id === me.id ? 'WIN' : 'LOSS');
-                        const change = eloStore.recordMatch(me.profileKey, me.name, oppElo, res, Boolean(me.isAccount));
+                        const change = isPractice
+                            ? eloStore.recordPracticeMatch(me.profileKey, me.name, Boolean(me.isAccount))
+                            : eloStore.recordMatch(me.profileKey, me.name, oppElo, res, Boolean(me.isAccount));
                         me.elo = change.newElo;
                         me.rank = change.rank;
                         eloChanges[me.id] = change;
