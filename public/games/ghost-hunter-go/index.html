@@ -315,12 +315,11 @@
     <!-- HOME SCREEN OVERLAY -->
     <div id="homeScreenOverlay" style="
         position: fixed !important;
-        top: 0 !important;
-        left: 0 !important;
+        inset: 0 !important;
         width: 100vw !important;
-        height: 100vh !important;
-        background-color: #05020a !important; 
-        background-image: radial-gradient(circle at center, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.2) 100%), url('monster_bg.jpeg') !important; 
+        height: 100dvh !important;
+        background-color: #05020a !important;
+        background-image: radial-gradient(circle at center, rgba(6,2,14,0.45) 0%, rgba(4,1,10,0.82) 100%), url('/ghost-hunter-go-poster.jpg?v=1') !important;
         background-size: cover !important;
         background-position: center !important;
         background-repeat: no-repeat !important;
@@ -335,6 +334,20 @@
         box-sizing: border-box;
         overflow-y: auto;
     ">
+        <script>
+            window.dismissHomeScreen = function () {
+                var overlay = document.getElementById('homeScreenOverlay');
+                if (overlay) {
+                    overlay.style.display = 'none';
+                    try { overlay.remove(); } catch (e) {}
+                }
+                setTimeout(function () {
+                    if (typeof map !== 'undefined' && map && typeof map.invalidateSize === 'function') {
+                        map.invalidateSize();
+                    }
+                }, 150);
+            };
+        </script>
         <!-- Top Active Players Badge -->
         <div style="width: 100%; display: flex; justify-content: flex-start; max-width: 450px; z-index: 2;">
             <div style="background: rgba(10, 5, 20, 0.85); border: 1px solid rgba(153, 0, 255, 0.4); padding: 6px 14px; border-radius: 20px; display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: bold;">
