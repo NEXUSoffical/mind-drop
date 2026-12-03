@@ -80,6 +80,53 @@
             border: 1.5px solid rgba(168, 85, 247, 0.45);
         }
 
+        /* ===== POKEMON GO CLEAN MOBILE HUD (Phones <= 680px) ===== */
+        @media (max-width: 680px) {
+            .hud {
+                top: 8px; left: 8px;
+                min-width: 0; max-width: 175px;
+                padding: 7px 10px; border-radius: 12px;
+            }
+            .hud h1 { font-size: 0.78rem; margin-bottom: 2px; }
+            .hud p { font-size: 0.66rem; margin: 1px 0; }
+            .hud .hud-mobile-hide, .hud hr { display: none !important; }
+
+            #playerProfileWidget {
+                top: 8px !important; right: 8px !important;
+                width: auto !important; max-width: 155px !important;
+                padding: 5px 8px !important; gap: 6px !important;
+                border-radius: 999px !important;
+            }
+            #playerProfileWidget > div:first-child { width: 32px !important; height: 32px !important; }
+            #widgetXpText { display: none !important; }
+
+            .mobile-dpad {
+                bottom: 12px !important; left: 10px !important;
+                width: 102px !important; height: 102px !important;
+                padding: 6px !important; gap: 3px !important;
+            }
+            .dpad-btn { font-size: 0.95rem !important; border-radius: 7px !important; }
+            #hunterCustomizeBtn {
+                bottom: 120px !important; left: 10px !important;
+                padding: 5px 10px !important; font-size: 9.5px !important;
+            }
+
+            .hud-buttons {
+                bottom: 12px !important; right: 10px !important;
+                gap: 6px !important;
+            }
+            .hud-buttons .hud-util-row { display: none !important; }
+            .btn-hud {
+                padding: 8px 12px !important;
+                font-size: 0.7rem !important;
+                border-radius: 999px !important;
+            }
+            .btn-hud-menu {
+                padding: 10px 16px !important;
+                font-size: 0.78rem !important;
+            }
+        }
+
         /* --- QTE TIMING STRIKE MINIGAME STYLES --- */
         @keyframes qteSlide {
             0% { left: 0%; }
@@ -423,12 +470,12 @@
     <!-- HUD Overlay -->
     <div class="hud">
         <h1 id="hudTitle">GHOST HUNTER</h1>
-        <p><b>HUNTER LVL:</b> <span id="accountLevelVal">1</span></p>
-        <p style="cursor: pointer;" onclick="if(window.openLocationModal) window.openLocationModal();" title="Click to change location"><b>LAT:</b> <span id="latVal">Loading...</span> <span style="font-size: 0.65rem; color: #00ffcc;">[EDIT]</span></p>
-        <p style="cursor: pointer;" onclick="if(window.openLocationModal) window.openLocationModal();" title="Click to change location"><b>LNG:</b> <span id="lngVal">Loading...</span> <span style="font-size: 0.65rem; color: #00ffcc;">[EDIT]</span></p>
+        <p><b>LVL:</b> <span id="accountLevelVal">1</span></p>
+        <p class="hud-mobile-hide" style="cursor: pointer;" onclick="if(window.openLocationModal) window.openLocationModal();" title="Click to change location"><b>LAT:</b> <span id="latVal">Loading...</span> <span style="font-size: 0.65rem; color: #00ffcc;">[EDIT]</span></p>
+        <p class="hud-mobile-hide" style="cursor: pointer;" onclick="if(window.openLocationModal) window.openLocationModal();" title="Click to change location"><b>LNG:</b> <span id="lngVal">Loading...</span> <span style="font-size: 0.65rem; color: #00ffcc;">[EDIT]</span></p>
         <hr style="margin: 6px 0; border-color: #333;">
-        <p><b>INVENTORY:</b> <span id="inventoryCount">0</span> Relics</p>
-        <p><b>VAULT:</b> <span id="rotBalance">500</span> <span style="color: #00ffcc; font-weight: bold;">ECTO</span></p>
+        <p class="hud-mobile-hide"><b>VAULT:</b> <span id="inventoryCount">0</span> Beasts</p>
+        <p><b>ECTO:</b> <span id="rotBalance" style="color: #34d399; font-weight: 900;">500</span></p>
     </div>
 
     <!-- PLAYER PROFILE WIDGET (TOP RIGHT) -->
@@ -456,7 +503,7 @@
     <div class="hud-buttons">
         <button id="challengesHudBtn" class="btn-hud btn-hud-gold" onclick="if(typeof window.openChallengesModal==='function') window.openChallengesModal();">QUESTS &amp; CRATES</button>
         <button class="btn-hud btn-hud-shop" onclick="openShopModal()">HUNTER SHOP</button>
-        <div style="display:flex; gap:6px;">
+        <div class="hud-util-row" style="display:flex; gap:6px;">
             <button class="btn-hud btn-hud-glass" style="padding:8px 11px; font-size:0.72rem;" onclick="if(window.openLocationModal) window.openLocationModal();">LOCATION</button>
             <button class="btn-hud btn-hud-glass" style="padding:8px 11px; font-size:0.72rem; border-color:rgba(52,211,153,0.55); color:#34d399;" onclick="if(typeof window.recenterGPS === 'function') window.recenterGPS();">GPS</button>
             <button id="bgmToggleBtn" class="btn-hud btn-hud-glass" style="padding:8px 11px; font-size:0.72rem;" onclick="window.gameAudio.toggleBgm()">BGM: OFF</button>
@@ -515,6 +562,14 @@
                 <button id="movementModeBtn" class="menu-tile" style="--tile-col:#f59e0b;" onclick="closeGameMenu(); window.toggleMovementMode()">
                     MODE: D-PAD
                     <small>Tap for Real GPS</small>
+                </button>
+                <button class="menu-tile" style="--tile-col:#34d399;" onclick="closeGameMenu(); if(typeof window.recenterGPS==='function') window.recenterGPS();">
+                    RECENTER GPS
+                    <small>Lock Live Street</small>
+                </button>
+                <button class="menu-tile" style="--tile-col:#ec4899;" onclick="closeGameMenu(); if(window.openLocationModal) window.openLocationModal();">
+                    SET LOCATION
+                    <small>Search Postcode</small>
                 </button>
             </div>
 
