@@ -2185,13 +2185,13 @@
 
             <!-- Live Game Search Bar -->
             <div class="game-search-wrap">
-                <input id="gameSearchInput" type="text" class="game-search-input" placeholder="Search games (e.g. Gold Rush, Canyon Wars, Trivia, Hidden Object)..." oninput="applyGameCatalogFilter()" onkeydown="if(event.key==='Escape'){clearGameSearch();}" autocomplete="off">
+                <input id="gameSearchInput" type="search" name="minddrop_catalog_q" class="game-search-input" placeholder="Search games (e.g. Ghost Hunter Go, Gold Rush, Canyon Wars, Trivia)..." readonly onfocus="this.removeAttribute('readonly')" oninput="applyGameCatalogFilter()" onkeydown="if(event.key==='Escape'){clearGameSearch();}" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other">
                 <button id="gameSearchClearBtn" type="button" class="game-search-clear hidden" onclick="clearGameSearch()" aria-label="Clear search">X</button>
             </div>
 
             <!-- Category Filter Bar -->
             <div class="cat-filter-bar">
-                <button type="button" class="cat-pill active" data-filter="all" onclick="filterGameCatalog('all')">All Games (6)</button>
+                <button type="button" class="cat-pill active" data-filter="all" onclick="filterGameCatalog('all')">All Games (7)</button>
                 <button type="button" class="cat-pill" data-filter="strategy" onclick="filterGameCatalog('strategy')">Action &amp; Strategy</button>
                 <button type="button" class="cat-pill" data-filter="party" onclick="filterGameCatalog('party')">Search &amp; Party</button>
                 <button type="button" class="cat-pill" data-filter="trivia" onclick="filterGameCatalog('trivia')">Trivia &amp; Word</button>
